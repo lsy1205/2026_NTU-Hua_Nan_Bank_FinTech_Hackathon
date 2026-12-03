@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Playground</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f4f6fa;
+            max-width: 800px;
+            margin: 80px auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>AWS Playground</h1>
+        <p>NTU × Hua Nan Bank FinTech Hackathon</p>
+        <p>Region: us-west-2</p>
+        <p>Version: 1.0</p>
+
+        <button onclick="runTest()">Run Test</button>
+
+        <p id="result"></p>
+    </div>
+
+    <script>
+        function runTest() {
+            document.getElementById("result").textContent =
+                "Frontend is working!";
+        }
+    </script>
+</body>
+</html>
