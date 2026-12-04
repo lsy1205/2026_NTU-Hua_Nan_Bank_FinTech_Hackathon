@@ -11,7 +11,7 @@ from backend.models.contracts import load_example, validate
 from backend.models.errors import DomainError
 from backend.repositories.memory import MemoryRepository
 from backend.services.application import Application
-from backend.services.financial_adapter import FixtureFinancialEngine
+from backend.services.financial_adapter import FixtureFinancialEngine, ModuleFinancialEngine
 
 
 class ApplicationTests(unittest.TestCase):
@@ -82,6 +82,38 @@ class ApplicationTests(unittest.TestCase):
         status, error = self.call("POST", "/agent/chat", request)
         self.assertEqual(status, 409)
         self.assertEqual(error["error"]["code"], "REQUEST_ID_REUSED")
+
+    def test_module_preserves_full_history_and_limits_transactions_response(self):
+        seed = load_example("dashboard")["state"]
+        template = load_example("confirm")["dashboard"]["state"]["transactions"][0]
+        engine = ModuleFinancialEngine()
+        for history_size in (50, 200):
+            with self.subTest(history_size=history_size):
+                state = {**seed, "transactions": [
+                    {**template, "transaction_id": f"tx-history-{index:03}", "created_at": "2026-12-03T06:00:00Z"}
+                    for index in range(history_size)
+                ]}
+                self.repo = MemoryRepository(state)
+                self.app.repository, self.app.engine = self.repo, engine
+                if history_size == 200:
+                    status, result = self.call("POST", "/agent/chat", {
+                        "message": "買三千元耳機應用哪張卡？", "expected_state_version": 0,
+                        "demo_epoch": state["demo_epoch"], "client_request_id": "chat-full-history",
+                    })
+                    self.assertEqual((status, result["error"]["code"]), (409, "HISTORY_LIMIT"))
+                    self.assertEqual(self.repo.load_state("demo-user"), state)
+                    continue
+                plan = self.plan()["plan"]
+                status, result = self.confirm(plan)
+                persisted = self.repo.load_state("demo-user")
+                self.assertEqual(status, 200, result)
+                self.assertEqual(result["dashboard"]["state"], persisted)
+                self.assertEqual(persisted["transactions"][:-1], state["transactions"])
+                status, response = self.call("GET", "/transactions")
+                self.assertEqual(status, 200, response)
+                self.assertEqual(len(response["transactions"]), 50)
+                self.assertEqual(response["transactions"][0], persisted["transactions"][-1])
+                self.assertEqual(response["transactions"][-1]["transaction_id"], "tx-history-001")
 
     def test_confirm_replay_after_expiry_and_different_key(self):
         plan = self.plan()["plan"]

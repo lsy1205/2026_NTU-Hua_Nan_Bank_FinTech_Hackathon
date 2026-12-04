@@ -7,7 +7,7 @@ import { Button, ErrorMessage, Spinner } from '../components/shared';
 import { AppHeader } from './AppHeader';
 import { MockControlsPanel } from './MockControlsPanel';
 
-function Shell() {
+function Shell({ onLogout }: { onLogout?: () => void }) {
   const { dashboard, loading, error, refresh } = useFinancialState();
   // Bumped on local mock reset; a demo_epoch change also remounts the agent (full UI reset).
   const [resetNonce, setResetNonce] = useState(0);
@@ -15,7 +15,7 @@ function Shell() {
 
   return (
     <div className="min-h-screen">
-      <AppHeader dashboard={dashboard} onRefresh={() => void refresh()} loading={loading} />
+      <AppHeader dashboard={dashboard} onRefresh={() => void refresh()} loading={loading} onLogout={onLogout} />
       <main className="mx-auto max-w-7xl space-y-3 p-4">
         {error != null && (
           <ErrorMessage error={error} action={<Button variant="secondary" onClick={() => void refresh()}>重試</Button>} />
@@ -51,10 +51,10 @@ function Shell() {
   );
 }
 
-export function App() {
+export function App({ onLogout }: { onLogout?: () => void }) {
   return (
     <FinancialStateProvider>
-      <Shell />
+      <Shell onLogout={onLogout} />
     </FinancialStateProvider>
   );
 }

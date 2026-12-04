@@ -4,7 +4,7 @@ OwnerC；所有ARN/role名稱待確認。此文件不是policy建立程式、不
 
 | 主體 | 最小能力需求 | scope與限制 |
 |---|---|---|
-| LambdaExecutionRole | dynamodb:GetItem/PutItem/UpdateItem、dynamodb:TransactWriteItems | 只<VERIFIED_TABLE_ARN>；包含state/plan/chatmapping/rateitems；實際policyaction與resource支援由C確認 |
+| LambdaExecutionRole | `dynamodb:GetItem`、`dynamodb:PutItem`、`dynamodb:UpdateItem` | 僅 FinFlow table ARN。現行交易內的 conditional `Put` 由 `dynamodb:PutItem` 授權，限流使用 `UpdateItem`。 |
 | LambdaExecutionRole | bedrock:InvokeModel | 只已驗證model/profile及必要underlyingmodelARN；Converse用該能力，不開所有模型 |
 | LambdaExecutionRole | logs:CreateLogStream/PutLogEvents | 專用loggroup；若需CreateLogGroup僅由人確認是否已存在或需授權 |
 | API Gateway服務 | lambda:InvokeFunction | 函式resourcepolicy限定API/stage/routesourceARN；由人Console設定 |

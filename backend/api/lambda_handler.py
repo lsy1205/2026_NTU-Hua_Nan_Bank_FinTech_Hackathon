@@ -21,18 +21,26 @@ def authorized_user(event):
     claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
     issuer, audience = os.environ.get("JWT_ISSUER"), os.environ.get("JWT_AUDIENCE")
     subject = os.environ.get("JWT_SUBJECT")
-    if not claims or not issuer or not audience or not subject:
+    required_scope = os.environ.get("JWT_REQUIRED_SCOPE")
+    if not isinstance(claims, dict) or not claims or not all((issuer, audience, subject, required_scope)):
         raise DomainError("UNAUTHENTICATED", "需要已配置的 JWT authorizer", status=401)
-    audiences = claims.get("aud", [])
+    audiences = claims.get("aud", claims.get("client_id"))
     if isinstance(audiences, str):
         audiences = [audiences]
     try:
         expiry = float(claims.get("exp", 0))
-        valid = claims.get("iss") == issuer and audience in audiences and math.isfinite(expiry) and expiry > time.time()
+        valid = (
+            claims.get("iss") == issuer and claims.get("token_use") == "access"
+            and claims.get("client_id") == audience and isinstance(audiences, list) and audience in audiences
+            and math.isfinite(expiry) and expiry > time.time()
+        )
     except (TypeError, ValueError):
         valid = False
     if not valid:
         raise DomainError("UNAUTHENTICATED", "JWT claims 無效或已到期", status=401)
+    scopes = claims.get("scope")
+    if not isinstance(scopes, str) or required_scope not in scopes.split():
+        raise DomainError("FORBIDDEN", "此登入缺少 FinFlow API 權限", status=403)
     if claims.get("sub") != subject:
         raise DomainError("FORBIDDEN", "此身分未授權給展示使用者", status=403)
     return os.environ.get("DEMO_USER_ID", "demo-user")

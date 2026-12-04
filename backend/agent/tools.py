@@ -35,10 +35,13 @@ class ToolRuntime:
 
     def _dispatch(self, name, args):
         state = deepcopy(self.state)
+        recent_transactions = sorted(
+            state["transactions"], key=lambda tx: (tx["created_at"], tx["transaction_id"]), reverse=True
+        )[:50]
         reads = {
             "get_accounts": ("AccountsResponse", self._versioned(accounts=state["accounts"])),
             "get_virtual_accounts": ("VirtualAccountsResponse", self._versioned(virtual_accounts=state["virtual_accounts"], allocations=state["allocations"])),
-            "get_transactions": ("TransactionsResponse", self._versioned(transactions=sorted(state["transactions"], key=lambda tx: (tx["created_at"], tx["transaction_id"]), reverse=True))),
+            "get_transactions": ("TransactionsResponse", self._versioned(transactions=recent_transactions)),
             "get_financial_benefits": ("BenefitsResponse", self._versioned(benefits=state["benefits"])),
         }
         if name in reads:

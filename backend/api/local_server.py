@@ -8,8 +8,10 @@ from uuid import uuid4
 from backend.api.http import decode_json, error_response
 from backend.models.errors import DomainError
 
+DEFAULT_LOCAL_ORIGIN = "http://127.0.0.1:5173"
 
-def make_server(api, *, port=8000, allowed_origin="http://localhost:5173", user_id="demo-user"):
+
+def make_server(api, *, port=8000, allowed_origin=DEFAULT_LOCAL_ORIGIN, user_id="demo-user"):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass  # Avoid logging arbitrary request paths or content.

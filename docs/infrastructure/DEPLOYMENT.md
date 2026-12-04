@@ -1,25 +1,104 @@
-# 部署與本地回退（手動規劃）
+# FinFlow AWS 整合手冊
 
-規劃基線之後已完成 C 後端骨架，現況與啟動見 [backend README](../../backend/README.md) 及 [C handoff](../MEMBER_C_HANDOFF.md)。目前沒有經雲端驗證的可發布版本；B 金融模組尚缺，不要把 Lab 或離線測試當作 FinFlow 部署成功。
+流程為 **Amplify Hosting → API Gateway HTTP API → Lambda → DynamoDB／Bedrock**。Cognito User Pool 負責登入與發 access token。使用競賽環境提供的 `us-west-2`，先在 Console 核對實際資源及權限。沿用現有 Amplify app 的前提是 repo、branch 和網域吻合。FinFlow 需要專用 Lambda 與相容的 DynamoDB table，既有 Lab function 保留原用途。
 
-## Local先行
+## 1. Cognito 登入
 
-A1初始化frontend並記錄npm版本/lockfile/scripts後，提供install/dev/build命令。C 的本地命令已提供於 backend README；Memory fixture 模式可先開工，B 模組需再整合。localbackend只bind127.0.0.1，不開tunnel；frontendmockmode不必啟backend，locallivemode呼同OpenAPI。
+1. 在 User Pool 建立 **public SPA app client**，選 Cognito 使用者目錄，啟用 **Authorization code grant**。設定 Managed Login 網域，app client 不設 secret。前端會自動送 `code_challenge_method=S256` 與 `state`。
+2. 建立 resource server，identifier 填 `finflow`、scope name 填 `access`。App client 允許 `openid` 和 `finflow/access`。
+3. 將 `https://<AMPLIFY_HOST>/` 同時列為 **Allowed callback URL** 與 **Allowed sign-out URL**。路徑為根目錄，含尾端 `/`。需要本機對雲端測試時，再加入 `http://localhost:5173/`，並在瀏覽器使用 `localhost`。
+4. 關閉自行註冊，透過 Console 建立一個展示帳號。從該帳號的 Cognito 使用者屬性取得 `sub`，用作 Lambda `JWT_SUBJECT`。前端載入後需完成登入才會查 dashboard，登出會清除本機 token 並前往 Cognito `/logout`。Access token 只保存在記憶體，重整或到期會重新進入登入畫面。已簽發的 access token 仍有原本的到期時間，展示 app client 可設 15 分鐘有效期。
 
-## Frontend GitHub→Amplify
+[AWS PKCE 指南](https://docs.aws.amazon.com/cognito/latest/developerguide/using-pkce-in-authorization-code.html) · [Cognito scope](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-define-resource-servers.html) · [Cognito 登出](https://docs.aws.amazon.com/cognito/latest/developerguide/logout-endpoint.html)
 
-C與A1人工核對現有app的repo/branch（<VERIFIED_GITHUB_REPOSITORY>/<VERIFIED_BRANCH>）與frontendbasedirectory。Vite目標outputdist、staticSPA，預計npmci+npmbuild，但以A1實際scripts為準。設定SPA路由rewrite，env僅publicVITE_*；VITE_API_MODE=mock可獨立上線；live必須protectedAPIURL與auth整合已完成。不要自動建立app、更換branch或推commit觸發部署。
+## 2. DynamoDB 與合成資料
 
-## Backend ZIP→Lambda→HTTP API
+使用 FinFlow 專用 table，partition key 為 `user_id`（String），sort key 為 `record_id`（String）。由專案根目錄產生 typed JSON，這個步驟只讀版本控制內的合成 seed。
 
-C未來在專用stagingdirectory打包APIhandler及所需backendpackages；handler實際名稱待C實作後記錄，不沿用Labhandler猜測。Python3.12、相容Linux與architecture；include相容boto3/botocore等依賴或明確使用runtimeSDK，不混裝不相容SDK。ZIProot要包含handler可import的package，不帶.env/.aws/tests/secrets。
+```bash
+python scripts/prepare_demo_seed.py > /tmp/finflow-demo-seed.json
+```
 
-由使用者Console手動部署<FINFLOW_API_FUNCTION_NAME>，配置env與既有ExecutionRole；HTTPAPIpayloadv2routes對應OpenAPI，JWTauthorizer、CORS精確origin、timeouts驗證。手動發一筆Mockflow前另確認授權。Labfunction與scripts保持原用途，不覆寫。
+在 DynamoDB Console 用 DynamoDB JSON 格式建立該 item，或由已授權的人使用下列條件式寫入。現有 `demo-user`／`STATE#CURRENT` 若存在，先檢查是否為完整可用的 FinFlow 快照。條件式寫入遇到既有 item 會失敗並保留原快照。
 
-## Release gate與rollback
+```bash
+aws dynamodb put-item --profile hackathon --region us-west-2 \
+  --table-name <FINFLOW_TABLE> --item file:///tmp/finflow-demo-seed.json \
+  --condition-expression 'attribute_not_exists(record_id)'
+```
 
-offline schema/unit/E2E過 → local錄影可跑 → auth與private資源已核對 → 人工部署 → read/Mocksmoke。任何gate失敗固定local，不公開未受保護API。保留上一個frontendbuild/backendzip與schema version；若要回退由人操作，不混用新schema舊seed。
+Item 的 `payload` 是序列化後的完整快照。`epoch`、`version` 及 `user_id` 須和 payload 一致。Lambda 不自動寫入 seed。
 
-## 到期與備份
+## 3. Lambda 與 Bedrock
 
-12/4 17:15前本地保存code/lockfiles/contracts/seed/非機密envnames/影片/PDF與部署設定筆記；GitHub不含credential。21:00competitionAWS關閉清除，不依賴其保存程式或唯一Demo資料。不得備份真實敏感資料，本原型只synthetic。
+在同一 Region 建立 FinFlow 專用 Python 3.12 Lambda。ZIP 依賴必須適用 Amazon Linux 2023，架構要與函式相同。以下以 x86_64 為例，在已授權的打包環境準備依賴，再用現有打包腳本製作 ZIP。arm64 時將兩個 platform 標籤的 `x86_64` 改為 `aarch64`，並使用另一個乾淨的依賴目錄。
+
+```bash
+python3.12 -m pip install --requirement backend/requirements.txt \
+  --target /tmp/finflow-lambda-deps-x86_64 --platform manylinux_2_28_x86_64 --platform manylinux2014_x86_64 \
+  --python-version 3.12 --implementation cp --only-binary=:all:
+python3.12 scripts/package_backend.py \
+  --dependencies-dir /tmp/finflow-lambda-deps-x86_64 --output /tmp/finflow-api.zip
+```
+
+上傳 ZIP，handler 設 `backend.api.lambda_handler.lambda_handler`。函式使用授權的 execution role，限制為 FinFlow table、指定的 Bedrock model／inference profile 和 CloudWatch log 所需權限。DynamoDB transactional `Put` 的 IAM 權限是 `dynamodb:PutItem`。Bedrock 開關可先用 `AI_MODE=fallback_demo` 加 `ALLOW_FALLBACK_DEMO=true` 驗證登入和資金閉環，再切至 `bedrock` 驗證 Converse／tool calling。測真模型前先協調團隊停掉其他直接呼叫，或讓所有展示請求共用同一個 DynamoDB 限流 gate。
+
+| Lambda 變數 | 值 |
+|---|---|
+| `AUTH_MODE` | `jwt` |
+| `REPOSITORY_MODE` | `dynamodb` |
+| `DYNAMODB_TABLE_NAME` | FinFlow 專用 table 名稱 |
+| `DEMO_USER_ID` | `demo-user` |
+| `JWT_ISSUER` | `https://cognito-idp.us-west-2.amazonaws.com/<USER_POOL_ID>` |
+| `JWT_AUDIENCE` | Cognito public app client ID |
+| `JWT_SUBJECT` | 展示使用者的 Cognito `sub` |
+| `JWT_REQUIRED_SCOPE` | `finflow/access` |
+| `AI_MODE` | `fallback_demo` 或 `bedrock` |
+| `ALLOW_FALLBACK_DEMO` | 固定腳本用 `true`。驗證真推論可先用 `false` |
+| `BEDROCK_MODEL_ID` | 已確認支援 Converse 與 tool use 的 model ID／inference profile，僅 Bedrock 模式需要 |
+
+[Lambda Python ZIP](https://docs.aws.amazon.com/lambda/latest/dg/python-package.html) · [DynamoDB transaction IAM](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html) · [專案 IAM 權限](IAM_PERMISSIONS.md)
+
+## 4. API Gateway HTTP API
+
+使用 HTTP API、Lambda proxy integration、payload format `2.0`，優先用 `$default` **stage** 讓 invoke URL 不含 stage prefix。建立 JWT authorizer，identity source 設 `$request.header.Authorization`，Issuer 與 Audience 使用上表相同值。對這九條 route 各自掛上 authorizer 與 `finflow/access`。Lambda 只信任 API Gateway JWT context，再驗 `token_use=access`、client ID、scope、過期時間與展示用 `sub`。
+
+```text
+GET  /dashboard
+GET  /accounts
+GET  /virtual-accounts
+GET  /transactions
+GET  /benefits
+POST /agent/chat
+GET  /plans/{plan_id}
+POST /plans/{plan_id}/confirm
+POST /plans/{plan_id}/cancel
+```
+
+HTTP API 的 CORS origin 填 `https://<AMPLIFY_HOST>`，不含尾端 `/`。本機測雲端時可另列 `http://localhost:5173`。允許 `GET, POST, OPTIONS`，headers 含 `Authorization, Content-Type, Idempotency-Key`。由 API Gateway 處理 preflight。限制 Lambda resource policy 為本 HTTP API 來源，維持 Function URL 關閉，避免直接呼叫繞過 Gateway。對瀏覽器用 invoke URL，AWS 憑證留在 Console、CLI profile 或 execution role。
+
+[HTTP API JWT authorizer](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html) · [HTTP API CORS](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html)
+
+## 5. Amplify Hosting
+
+將 Amplify 的 `AMPLIFY_MONOREPO_APP_ROOT` 設為 `frontend`，並使用 Node 22 build image。部署分支包含根目錄的 [amplify.yml](../../amplify.yml) 時，Amplify 會使用其中的設定。合入前也可以將同一份設定貼到 **Hosting → Build settings**。它從 repo 根目錄執行 build，讓 Vite 能讀取 `contracts/`，並以 `frontend/dist` 為發佈目錄。若產物缺少 `index.html`，build 會直接失敗。
+
+若 log 顯示 `No index.html detected in deploy folder` 且路徑是 `frontend/src/`，先修正 build settings，再重跑前端部署。檢查 log 有 `npm --prefix frontend run build` 和 `dist/index.html`，並確認首頁回 HTTP 200。若先以純前端確認 hosting，可用 `VITE_API_MODE=mock`。驗收 Cognito 前，核對部署來源的 commit 已包含登入和 API 整合。
+
+在 Amplify branch 環境設定公開值，重新 build 才會生效。
+
+```dotenv
+VITE_API_MODE=live
+VITE_API_BASE_URL=https://<HTTP_API_ID>.execute-api.us-west-2.amazonaws.com
+VITE_COGNITO_DOMAIN=https://<DOMAIN_PREFIX>.auth.us-west-2.amazoncognito.com
+VITE_COGNITO_CLIENT_ID=<PUBLIC_APP_CLIENT_ID>
+VITE_COGNITO_SCOPE=finflow/access
+```
+
+[Amplify monorepo 設定](https://docs.aws.amazon.com/amplify/latest/userguide/monorepo-configuration.html) · [Amplify 環境變數](https://docs.aws.amazon.com/amplify/latest/userguide/environment-variables.html)
+
+## 6. 雲端驗收順序
+
+1. 用無登入的 `GET /dashboard` 確認 `401`。用錯 scope 確認拒絕。用未列入 `JWT_SUBJECT` 的 Cognito 使用者確認 `403`。在 CloudWatch 核對未授權請求沒有觸發金融或 Bedrock 流程。
+2. 從 Amplify 網域登入展示帳號，Dashboard 成功取得版號 0。登出後回到 FinFlow 登入畫面。再用展示帳號登入，依序完成 NT$600 存款及 NT$60 付款方案，確認同 key 重送只執行一次。
+3. 啟用 Bedrock 後重跑一條 chat，確認由 tool calling 產生待確認方案，且畫面標示與實際 mode 一致。雲端已驗證前，本機回退與啟動命令見 [後端 README](../../backend/README.md)。

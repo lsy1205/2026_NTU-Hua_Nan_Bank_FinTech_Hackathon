@@ -2,7 +2,16 @@
 
 日期：2026-12-04（Asia/Taipei）。使用者已明確授權 C 角色開始實作。本文件是實作狀態，不取代 MASTER 或 shared contracts。API／Schema／tools 的 v1.0.0 未變更。
 
-## 已完成
+## 本機整合驗收
+
+- 本機入口預設使用 B 引擎，另可明確選 fixture。CORS 預設 origin 與 Vite 的 `http://127.0.0.1:5173` 一致。啟動指令見 [backend README](../backend/README.md)。本次瀏覽器驗收用 API port `8001`，因為 `8000` 已使用。
+- Python 3.12.16 的 `python -m unittest discover -s backend/tests -t .` 共 170 個測試通過。B 引擎的 HTTP 測試涵蓋規劃時 snapshot 不變、存款與付款、confirm 同 key 重播、競爭方案回 `STALE_STATE`、dashboard 回讀與預算。`python scripts/backend_smoke.py --financial-mode module` 及 `--financial-mode fixture` 均通過。
+- `npm --prefix frontend test` 共 137 個測試通過。`npm --prefix frontend run typecheck` 及 live mode build 通過。
+- 瀏覽器以連線模式完成兩次模擬確認。存款年息多 NT$600，付款建議卡 A 回饋 NT$60，卡 B 剩餘上限 NT$10。版本升至 2，現金 NT$150,000，卡費保留與負債各 NT$3,000，淨資產 NT$147,000，自由支出可用 NT$17,000，交易紀錄有 2 筆。
+- `GET /transactions` 只回最近 50 筆，持久化快照保留帳務歷史。已測 50→51 筆可提交，以及 200 筆時拒絕新增且快照不變。B 的 seed 在每次啟動換新 epoch，存款及付款後的快照都通過 B 驗證。
+- 尚待真 Bedrock、團隊限流、DynamoDB、JWT 與雲端端到端驗證。手續費授權參數維持 Python-only，A2 以 `plan.reasoning` 顯示兩張卡的比較。前端手動記帳維持瀏覽器本機資料。
+
+## C 初版交接紀錄
 
 | 需求 | C 交付 | 現況 |
 |---|---|---|
@@ -67,14 +76,14 @@ PYTHONPATH=/usr/lib/python3/dist-packages /home/user/miniconda3/envs/fintech/bin
 9. Lambda 使用 Execution Role，拒絕 Memory/fixture/local profile；JWT signature 由 HTTP API authorizer 驗證，handler 只接受其 context 並加做 claims/subject allowlist。部署者須限制 Lambda invocation 與 Gateway routes，不能把任意 header 當已驗證 claims。
 10. ZIP 腳本測過布局與排除規則；尚未建立經驗證的完整 Lambda dependency bundle 或雲端 release。
 
-## 尚未完成與 blockers
+## C 初版的待整合項目
 
 | ID | Owner / blocker | 下一步 |
 |---|---|---|
-| C-B-01 | B 金融模組／seed 尚未存在 | 依 backend README 的六個模組與既有 signatures 交付；C 切 `--financial-mode module` 跑實際數值與失敗案例 |
-| C-FE-01 | A1/A2 尚未串接 | 使用既有 API，不新增 envelope；從 dashboard 取 epoch/version，confirm timeout 沿用 key |
+| C-B-01 | B 金融模組與 seed 已整合 | 已通過本機 API 與 HTTP 測試 |
+| C-FE-01 | A1/A2 已接本機 API | 已完成瀏覽器實測 |
 | C-AWS-01 | Table、函式、JWT authorizer、model ID／權限未驗證 | 由使用者另授權手動確認；此實作沒有 cloud 操作 |
 | C-AUTH-01 | JWT issuer/audience/subject、API Gateway invoke 邊界未確認 | 配置與驗證完成前只 local demo，不開 public write/inference API |
-| C-REL-01 | 真 B E2E、cloud E2E、效能、影片/PDF/提交尚未驗收 | 先真 B local slice，再由各 owner 完成內容；不把測試 fixture 當 release |
+| C-REL-01 | 雲端 E2E、跨程序限流、效能、影片/PDF/提交尚未驗收 | 各 owner 依 release gate 完成驗收 |
 
 沒有改 shared interfaces；新增 `JWT_SUBJECT` 是單一展示者的 server-side allowlist 設定，已補到 env 文件。若 B 的 exports 路徑與任務書建議不同，先協調調整 adapter，不能改函式參數或 wire schema。

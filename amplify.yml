@@ -1,0 +1,18 @@
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      buildPath: /
+      phases:
+        preBuild:
+          commands:
+            - node --version
+            - npm --prefix frontend ci
+        build:
+          commands:
+            - npm --prefix frontend run build
+            - test -s frontend/dist/index.html
+      artifacts:
+        baseDirectory: frontend/dist
+        files:
+          - '**/*'

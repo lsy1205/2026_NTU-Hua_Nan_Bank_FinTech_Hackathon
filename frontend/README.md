@@ -22,6 +22,11 @@ npm run build          # dist/
 | `VITE_API_MODE` | `mock` (default) / `live` | mock = canonical fixtures in-browser, no network |
 | `VITE_API_BASE_URL` | e.g. `http://127.0.0.1:8000` | live only; OpenAPI paths are appended once (a stage/prefix in the base is kept) |
 | `VITE_APP_LABEL` | `FinFlow Mock Demo` | header label |
+| `VITE_COGNITO_DOMAIN` | `https://<domain-prefix>.auth.us-west-2.amazoncognito.com` | Cognito Managed Login origin for cloud live mode |
+| `VITE_COGNITO_CLIENT_ID` | public app client ID | same client ID as the HTTP API audience |
+| `VITE_COGNITO_SCOPE` | `finflow/access` | same scope as the HTTP API routes and Lambda |
+
+Cloud live mode uses Cognito authorization code with S256 PKCE. Access tokens stay in memory. Reloading the page or letting the token expire returns to the sign-in screen. Local loopback live mode can run without Cognito. See the [AWS integration guide](../docs/infrastructure/DEPLOYMENT.md).
 
 Fixture mode shows "API：前端 Fixture 模式", "AI：預設展示腳本（非即時推論）" and a **simulated clock** anchored at 2026-12-04T06:00:00Z. It must not be presented as live Bedrock inference.
 
@@ -73,5 +78,5 @@ The ledger **never calls the API and never changes the server-authoritative bala
 
 - In fixture mode the payment story only works at v1, after the deposit story. That's because only post-deposit payment fixtures exist. At v0 the mock returns `plan=null` with an explanation.
 - ChatResponse has no `alternatives` field, so the card comparison uses `plan.reasoning` plus the raw benefit terms. If a structured comparison is wanted, the contract needs to change first (that change belongs to C).
-- Live mode has been tested only against a fake `fetch`. There is no backend yet, so live integration is unverified.
+- Local live mode was verified against the B engine and C API. Cognito callback, sign-out and authentication gates have offline tests. The deployed User Pool and API Gateway still need cloud verification.
 - P1 (safety, Recharts, custom purposes) and P2 are not implemented.

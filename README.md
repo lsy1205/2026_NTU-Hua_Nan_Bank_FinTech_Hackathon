@@ -2,9 +2,11 @@
 
 ## FinFlow 規劃文件
 
-目前已有 C 角色的後端骨架與受限 Mock 閉環；B 金融模組與前端仍待整合。全程以 Mock Data 與模擬交易為限。
+`main` 已包含 A1/A2 前端、B 金融引擎與 C API。本機 API 預設接 B 引擎，已驗證存款及付款的 HTTP 閉環。全程使用合成資料與模擬交易。
 
 - [後端啟動與測試](backend/README.md)
+- [前端啟動與測試](frontend/README.md)
+- [AWS 整合與 Cognito 登入設定](docs/infrastructure/DEPLOYMENT.md)
 - [C 角色交接與限制](docs/MEMBER_C_HANDOFF.md)
 
 - [文件入口](docs/README.md)

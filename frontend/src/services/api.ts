@@ -12,15 +12,18 @@ import { createMockClient, type MockControls } from '../mocks/mockClient';
 export type { FinFlowApi } from './client';
 
 /** JWT lives in memory only; never persisted to storage or .env. */
-let accessToken: string | null = null;
-export function setAccessToken(token: string | null): void {
-  accessToken = token;
+let accessToken: { value: string; expiresAt: number } | null = null;
+export function setAccessToken(token: string | null, expiresAt = Infinity): void {
+  accessToken = token ? { value: token, expiresAt } : null;
 }
 
 function build(): { api: FinFlowApi; clock: Clock; mockControls: MockControls | null } {
   if (config.apiMode === 'live') {
     return {
-      api: createLiveClient({ baseUrl: config.apiBaseUrl, getAccessToken: () => accessToken }),
+      api: createLiveClient({
+        baseUrl: config.apiBaseUrl,
+        getAccessToken: () => accessToken && Date.now() < accessToken.expiresAt ? accessToken.value : null,
+      }),
       clock: systemClock,
       mockControls: null,
     };

@@ -186,8 +186,6 @@ class Application:
                 or any(tx["plan_id"] != plan_id for tx in transactions)
                 or len({tx["transaction_id"] for tx in new_state["transactions"]}) != len(new_state["transactions"])):
             raise DomainError("INVALID_MODULE_OUTPUT", "帳務模組輸出與原子執行契約不一致", status=500)
-        if len(new_state["transactions"]) > 50:
-            raise DomainError("HISTORY_LIMIT", "Demo 交易記錄超過上限")
         new_state["state_version"] += 1
         new_state["as_of"] = now
         self.engine.validate_state(deepcopy(new_state))

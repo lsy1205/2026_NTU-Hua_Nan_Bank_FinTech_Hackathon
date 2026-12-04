@@ -2,7 +2,7 @@
 
 版本 1.0.0；日期 2026-12-04（Asia/Taipei）；狀態：可供開發的提案基線，尚未實作。本文為需求權威；wire field/type 以 [JSON Schema](../contracts/schemas/finflow.schema.json) 與 [OpenAPI](../contracts/openapi.yaml) 為唯一技術權威。衝突須走 [變更程序](DEVELOPMENT_GUIDELINES.md)，不可各自解釋。
 
-實作狀態補充：使用者後續已授權 C 開發，現已具備後端 adapter 與受限 fixture 閉環；B／前端／真模型與雲端驗證仍待整合。需求與契約未變，完成範圍與限制見 [C handoff](MEMBER_C_HANDOFF.md)，不可將之視為完整 P0 已驗收。
+實作狀態補充：A1/A2 前端、B 金融引擎與 C API 已完成本機存款和付款的瀏覽器閉環。展示使用 Memory repository 與固定問句腳本。真 Bedrock、DynamoDB、JWT 與雲端端到端仍待驗證。需求與契約未變，測試結果見 [C handoff](MEMBER_C_HANDOFF.md)。
 
 ## 產品、問題與使用者
 

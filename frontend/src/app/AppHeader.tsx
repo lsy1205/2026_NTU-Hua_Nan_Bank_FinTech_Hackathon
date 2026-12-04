@@ -4,7 +4,12 @@ import { useNow } from '../hooks/useNow';
 import { config } from '../services/config';
 import { Button, ModeBadge, SimulationBadge, formatTime, versionLabel } from '../components/shared';
 
-export function AppHeader({ dashboard, onRefresh, loading }: { dashboard: DashboardResponse | null; onRefresh: () => void; loading: boolean }) {
+export function AppHeader({ dashboard, onRefresh, loading, onLogout }: {
+  dashboard: DashboardResponse | null;
+  onRefresh: () => void;
+  loading: boolean;
+  onLogout?: () => void;
+}) {
   const { apiMode, clock } = useServices();
   const now = useNow(clock);
   return (
@@ -32,6 +37,7 @@ export function AppHeader({ dashboard, onRefresh, loading }: { dashboard: Dashbo
           <Button variant="ghost" onClick={onRefresh} disabled={loading}>
             {loading ? '更新中…' : '重新整理'}
           </Button>
+          {onLogout && <Button variant="ghost" onClick={onLogout}>登出</Button>}
         </div>
       </div>
     </header>

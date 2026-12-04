@@ -29,8 +29,14 @@ def fake_api():
 
 
 class LocalTransportTests(unittest.TestCase):
+    origin = "http://127.0.0.1:5173"
+
     def setUp(self):
-        self.server = make_server(fake_api(), port=0)
+        with patch.dict(os.environ, {"REPOSITORY_MODE": "memory", "AI_MODE": "fallback_demo",
+                                     "AUTH_MODE": "local_demo", "ALLOW_FALLBACK_DEMO": "true"}):
+            api = build_api(financial_mode="module")
+        api.application.clock = lambda: datetime(2026, 12, 4, 6, 0, tzinfo=timezone.utc)
+        self.server = make_server(api, port=0)
         self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
         self.thread.start()
 
@@ -49,30 +55,74 @@ class LocalTransportTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_actual_http_get_and_post(self):
-        status, dashboard, headers = self.request("GET", "/dashboard")
+    def test_module_deposit_and_payment_over_http(self):
+        status, dashboard, headers = self.request("GET", "/dashboard", headers={"Origin": self.origin})
         self.assertEqual(status, 200)
+        self.assertEqual(headers["Access-Control-Allow-Origin"], self.origin)
         validate("DashboardResponse", dashboard)
-        status, chat, _ = self.request("POST", "/agent/chat", json.dumps(load_example("chat_request")), {"Content-Type": "application/json", "Origin": "http://localhost:5173"})
-        self.assertEqual(status, 200, chat)
-        plan_id = chat["plan"]["plan_id"]
-        status, result, _ = self.request("POST", f"/plans/{plan_id}/confirm", json.dumps(load_example("confirm_request")), {"Content-Type": "application/json", "Idempotency-Key": "transport-confirm"})
+        epoch = dashboard["state"]["demo_epoch"]
+        post_headers = {"Content-Type": "application/json", "Origin": self.origin}
+
+        def chat(message, version, request_id):
+            status, response, _ = self.request("POST", "/agent/chat", json.dumps({
+                "message": message, "expected_state_version": version,
+                "demo_epoch": epoch, "client_request_id": request_id,
+            }), post_headers)
+            self.assertEqual(status, 200, response)
+            self.assertEqual(response["mode"], "fallback_demo")
+            return response
+
+        def confirm(plan, key):
+            return self.request("POST", f"/plans/{plan['plan_id']}/confirm", json.dumps({
+                "approved": True, "expected_state_version": plan["base_state_version"], "demo_epoch": epoch,
+            }), {**post_headers, "Idempotency-Key": key})[:2]
+
+        deposit_message = load_example("chat_request")["message"]
+        deposit = chat(deposit_message, 0, "transport-deposit")["plan"]
+        competing_plan = chat(deposit_message, 0, "transport-competing")["plan"]
+        self.assertEqual(self.request("GET", "/dashboard")[1], dashboard)
+        self.assertEqual(deposit["expected_benefits"]["net_benefit_minor"], 60_000)
+        status, result = confirm(deposit, "transport-confirm-deposit")
         self.assertEqual(status, 200, result)
         self.assertEqual(result["dashboard"]["state"]["state_version"], 1)
+        self.assertEqual([account["balance_minor"] for account in result["dashboard"]["state"]["accounts"]],
+                         [2_000_000, 8_000_000, 5_000_000])
+        self.assertEqual(confirm(deposit, "transport-confirm-deposit")[1]["receipt"], result["receipt"])
+        status, stale = confirm(competing_plan, "transport-confirm-competing")
+        self.assertEqual((status, stale["error"]["code"]), (409, "STALE_STATE"))
+
+        payment = chat("買三千元耳機應用哪張卡？", 1, "transport-payment")["plan"]
+        self.assertEqual(payment["actions"][0]["card_id"], "card-a")
+        self.assertEqual(payment["expected_benefits"]["cashback_minor"], 6_000)
+        self.assertIn("NT$10", " ".join(payment["reasoning"]))
+        status, result = confirm(payment, "transport-confirm-payment")
+        self.assertEqual(status, 200, result)
+        self.assertEqual(confirm(payment, "transport-confirm-payment")[1]["receipt"], result["receipt"])
+        refreshed = self.request("GET", "/dashboard")[1]
+        self.assertEqual(refreshed, result["dashboard"])
+        self.assertEqual(refreshed["state"]["state_version"], 2)
+        self.assertEqual(len(refreshed["state"]["transactions"]), 2)
+        self.assertEqual(refreshed["summary"], load_example("payment_dashboard")["summary"])
+        budget = chat("我還有多少可用預算", 2, "transport-budget")
+        self.assertIsNone(budget["plan"])
+        self.assertIn("17,000", budget["reply"])
 
     def test_origin_host_malformed_json_and_preflight(self):
         self.assertEqual(self.request("GET", "/dashboard", headers={"Origin": "https://evil.invalid"})[0], 403)
         self.assertEqual(self.request("GET", "/dashboard", headers={"Host": "evil.invalid"})[0], 403)
         self.assertEqual(self.request("POST", "/agent/chat", "{bad", {"Content-Type": "application/json"})[0], 400)
         self.assertEqual(self.request("GET", "/dashboard?user_id=other")[0], 400)
-        status, _, headers = self.request("OPTIONS", "/agent/chat", headers={"Origin": "http://localhost:5173"})
+        status, _, headers = self.request("OPTIONS", "/agent/chat", headers={"Origin": self.origin})
         self.assertEqual(status, 204)
-        self.assertEqual(headers["Access-Control-Allow-Origin"], "http://localhost:5173")
+        self.assertEqual(headers["Access-Control-Allow-Origin"], self.origin)
 
 
 class LambdaTests(unittest.TestCase):
     def setUp(self):
-        self.env = patch.dict(os.environ, {"JWT_ISSUER": "https://issuer.invalid", "JWT_AUDIENCE": "demo-audience", "JWT_SUBJECT": "synthetic-sub", "DEMO_USER_ID": "demo-user"})
+        self.env = patch.dict(os.environ, {
+            "JWT_ISSUER": "https://issuer.invalid", "JWT_AUDIENCE": "demo-client",
+            "JWT_SUBJECT": "synthetic-sub", "JWT_REQUIRED_SCOPE": "finflow/access", "DEMO_USER_ID": "demo-user",
+        })
         self.env.start()
         self.addCleanup(self.env.stop)
         self.cache = patch.object(handler, "_api", fake_api())
@@ -80,7 +130,8 @@ class LambdaTests(unittest.TestCase):
         self.addCleanup(self.cache.stop)
         self.event = {"version": "2.0", "rawPath": "/dashboard", "headers": {}, "requestContext": {
             "http": {"method": "GET"}, "authorizer": {"jwt": {"claims": {
-                "iss": "https://issuer.invalid", "aud": "demo-audience", "sub": "synthetic-sub", "exp": str(int(time.time()) + 300),
+                "iss": "https://issuer.invalid", "client_id": "demo-client", "sub": "synthetic-sub",
+                "exp": str(int(time.time()) + 300), "token_use": "access", "scope": "openid finflow/access",
             }}},
         }}
 
@@ -99,6 +150,20 @@ class LambdaTests(unittest.TestCase):
             self.event["requestContext"]["authorizer"]["jwt"]["claims"].update(exp=str(int(time.time())+300), sub="other")
             self.assertEqual(handler.lambda_handler(self.event, None)["statusCode"], 403)
         factory.assert_not_called()
+
+    def test_cognito_token_use_client_and_scope_are_enforced(self):
+        for changes, status in (
+            ({"token_use": "id", "aud": "demo-client"}, 401),
+            ({"client_id": "other-client", "aud": "demo-client"}, 401),
+            ({"aud": "other-resource"}, 401),
+            ({"scope": "openid finflow/access-other"}, 403),
+            ({"iss": "https://other.invalid"}, 401),
+        ):
+            with self.subTest(changes=changes), patch.object(handler, "build_api") as factory:
+                event = deepcopy(self.event)
+                event["requestContext"]["authorizer"]["jwt"]["claims"].update(changes)
+                self.assertEqual(handler.lambda_handler(event, None)["statusCode"], status)
+                factory.assert_not_called()
 
     def test_base64_chat_body_and_invalid_content_type(self):
         self.event.update(rawPath="/agent/chat", headers={"content-type": "application/json"}, isBase64Encoded=True, body=base64.b64encode(json.dumps(load_example("chat_request")).encode()).decode())
