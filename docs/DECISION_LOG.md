@@ -21,6 +21,8 @@
 
 ## 待確認（不阻塞文件）
 
+實作進度補充 DEC-015：使用者已明確授權 C 角色開發。C 僅新增 owned backend/scripts、文件與 tests；shared wire contracts 未變。B 尚缺時採用受限 fixture adapter，不在 B 目錄補寫算法；cloud 維持關閉且未操作。詳見 [C handoff](MEMBER_C_HANDOFF.md)。
+
 1. 四人姓名對應 A1/A2/B/C；建議唯一熟練開發者擔任 C，不能按科系推斷其他人能力。
 2. 雲端 Table／Bucket／Amplify app／API ID／JWT issuer & audience／Bedrock model ID 與權限；全部由 C 手動驗證。
 3. GitHub remote、Amplify branch、domain、build base directory 與 SPA rewrite；目前無 repository 證據。

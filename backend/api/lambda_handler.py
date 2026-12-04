@@ -1,0 +1,73 @@
+"""HTTP API v2 adapter. Requires upstream verified JWT authorizer claims.
+
+No deployment or resource creation is performed here. SDK clients are lazy.
+"""
+
+import base64
+import json
+import math
+import os
+import time
+from uuid import uuid4
+
+from backend.api.factory import build_api
+from backend.api.http import decode_json, error_response
+from backend.models.errors import DomainError
+
+_api = None
+
+
+def authorized_user(event):
+    claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
+    issuer, audience = os.environ.get("JWT_ISSUER"), os.environ.get("JWT_AUDIENCE")
+    subject = os.environ.get("JWT_SUBJECT")
+    if not claims or not issuer or not audience or not subject:
+        raise DomainError("UNAUTHENTICATED", "需要已配置的 JWT authorizer", status=401)
+    audiences = claims.get("aud", [])
+    if isinstance(audiences, str):
+        audiences = [audiences]
+    try:
+        expiry = float(claims.get("exp", 0))
+        valid = claims.get("iss") == issuer and audience in audiences and math.isfinite(expiry) and expiry > time.time()
+    except (TypeError, ValueError):
+        valid = False
+    if not valid:
+        raise DomainError("UNAUTHENTICATED", "JWT claims 無效或已到期", status=401)
+    if claims.get("sub") != subject:
+        raise DomainError("FORBIDDEN", "此身分未授權給展示使用者", status=403)
+    return os.environ.get("DEMO_USER_ID", "demo-user")
+
+
+def lambda_handler(event, context):
+    global _api
+    request_id = f"request-{uuid4().hex}"
+    try:
+        if not isinstance(event, dict) or event.get("version") != "2.0":
+            raise DomainError("VALIDATION_ERROR", "需要 HTTP API payload v2", status=400)
+        user_id = authorized_user(event)  # Before SDK construction, state reads or inference.
+        raw = event.get("body")
+        if raw is not None:
+            content_type = {key.lower(): value for key, value in event.get("headers", {}).items()}.get("content-type", "")
+            if content_type.split(";", 1)[0].strip().lower() != "application/json":
+                raise DomainError("VALIDATION_ERROR", "需要 application/json", status=400)
+            try:
+                raw = base64.b64decode(raw, validate=True) if event.get("isBase64Encoded") else raw.encode("utf-8")
+            except (ValueError, TypeError, AttributeError):
+                raise DomainError("VALIDATION_ERROR", "Body 編碼無效", status=400) from None
+            if len(raw) > 16384:
+                raise DomainError("VALIDATION_ERROR", "Body 超過限制", status=400)
+            body = decode_json(raw)
+        else:
+            body = None
+        if _api is None:
+            _api = build_api(financial_mode="module", cloud=True)
+        path = event.get("rawPath", "")
+        if event.get("rawQueryString"):
+            path += "?" + event["rawQueryString"]
+        method = event.get("requestContext", {}).get("http", {}).get("method", "")
+        status, payload = _api.handle(method, path, body, event.get("headers"), user_id=user_id, request_id=request_id)
+    except DomainError as exc:
+        status, payload = error_response(exc, request_id)
+    except Exception:
+        status, payload = error_response(DomainError("INTERNAL_ERROR", "服務設定或輸入無效", status=500), request_id)
+    return {"statusCode": status, "headers": {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"}, "body": json.dumps(payload, ensure_ascii=False, allow_nan=False)}

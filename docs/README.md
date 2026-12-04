@@ -2,6 +2,8 @@
 
 先讀 [MASTER_REQUIREMENTS](MASTER_REQUIREMENTS.md)，再讀自己的[任務書](TEAM_ASSIGNMENTS.md)。目前是規格基線，未開始產品實作；[現況與假設](DECISION_LOG.md) 不代表雲端驗證。
 
+後續 C 實作現況見 [MEMBER_C_HANDOFF](MEMBER_C_HANDOFF.md)；規格基線仍有效，雲端與其他模組未驗證。
+
 ## 產品與規劃
 
 - [PRODUCT_VISION](PRODUCT_VISION.md)：價值與邊界。

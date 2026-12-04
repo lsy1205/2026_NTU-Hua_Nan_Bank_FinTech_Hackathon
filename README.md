@@ -2,7 +2,10 @@
 
 ## FinFlow 規劃文件
 
-目前階段：需求、架構與介面規劃；尚未實作產品。全程以 Mock Data 與模擬交易為限。
+目前已有 C 角色的後端骨架與受限 Mock 閉環；B 金融模組與前端仍待整合。全程以 Mock Data 與模擬交易為限。
+
+- [後端啟動與測試](backend/README.md)
+- [C 角色交接與限制](docs/MEMBER_C_HANDOFF.md)
 
 - [文件入口](docs/README.md)
 - [主需求規格](docs/MASTER_REQUIREMENTS.md)
