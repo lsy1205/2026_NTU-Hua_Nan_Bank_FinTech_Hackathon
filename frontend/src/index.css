@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+
+:root {
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+}
