@@ -1,0 +1,49 @@
+{
+  "provider": "mock",
+  "currency": "TWD",
+  "bank": {
+    "bank_id": "mock-bank-c",
+    "name": "Mock Bank C"
+  },
+  "accounts": [
+    {
+      "id": "account-c",
+      "display_name": "Mock Account C",
+      "currency": "TWD",
+      "balance_minor": 2000000,
+      "available_balance_minor": 2000000,
+      "minimum_balance_minor": 0,
+      "free_transfers_remaining": 0,
+      "transfer_fee_minor": 1500
+    }
+  ],
+  "cards": [],
+  "transactions": [],
+  "benefits": [
+    {
+      "benefit_id": "deposit-c",
+      "kind": "deposit_rate",
+      "account_id": "account-c",
+      "card_id": null,
+      "preferred_rate_bps": 300,
+      "preferred_cap_minor": 5000000,
+      "standard_rate_bps": 50,
+      "cashback_rate_bps": 0,
+      "cashback_cap_minor": 0,
+      "categories": [],
+      "channels": [],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    }
+  ]
+}
