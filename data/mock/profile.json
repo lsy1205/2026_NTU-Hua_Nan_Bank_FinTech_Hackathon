@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "demo_epoch": "demo-001",
+  "state_version": 0,
+  "as_of": "2026-12-04T06:00:00Z",
+  "currency": "TWD",
+  "user": {
+    "user_id": "demo-user",
+    "display_name": "Demo User",
+    "is_mock": true,
+    "currency": "TWD"
+  },
+  "virtual_accounts": [
+    {
+      "virtual_account_id": "virtual-a",
+      "name": "生活",
+      "purpose": "living",
+      "budget_minor": 3000000,
+      "spent_minor": 0,
+      "protected": true
+    },
+    {
+      "virtual_account_id": "virtual-b",
+      "name": "儲蓄",
+      "purpose": "savings",
+      "budget_minor": 10000000,
+      "spent_minor": 0,
+      "protected": true
+    },
+    {
+      "virtual_account_id": "virtual-c",
+      "name": "自由支出",
+      "purpose": "discretionary",
+      "budget_minor": 2000000,
+      "spent_minor": 0,
+      "protected": false
+    }
+  ],
+  "allocations": [
+    {
+      "account_id": "account-a",
+      "virtual_account_id": "virtual-a",
+      "allocated_minor": 3000000,
+      "reserved_minor": 0
+    },
+    {
+      "account_id": "account-a",
+      "virtual_account_id": "virtual-b",
+      "allocated_minor": 2000000,
+      "reserved_minor": 0
+    },
+    {
+      "account_id": "account-b",
+      "virtual_account_id": "virtual-b",
+      "allocated_minor": 8000000,
+      "reserved_minor": 0
+    },
+    {
+      "account_id": "account-c",
+      "virtual_account_id": "virtual-c",
+      "allocated_minor": 2000000,
+      "reserved_minor": 0
+    }
+  ],
+  "goals": [
+    {
+      "goal_id": "goal-living",
+      "virtual_account_id": "virtual-a",
+      "name": "保留生活流動資金",
+      "target_minor": 3000000,
+      "due_at": null,
+      "minimum_liquid_minor": 2000000
+    }
+  ]
+}

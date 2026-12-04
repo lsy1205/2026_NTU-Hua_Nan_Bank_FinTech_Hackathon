@@ -1,0 +1,87 @@
+{
+  "provider": "mock",
+  "currency": "TWD",
+  "bank": {
+    "bank_id": "mock-bank-a",
+    "name": "Mock Bank A"
+  },
+  "accounts": [
+    {
+      "id": "account-a",
+      "display_name": "Mock Account A",
+      "currency": "TWD",
+      "balance_minor": 5000000,
+      "available_balance_minor": 5000000,
+      "minimum_balance_minor": 2000000,
+      "free_transfers_remaining": 1,
+      "transfer_fee_minor": 1500
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-a",
+      "display_name": "Mock Card A",
+      "credit_limit_minor": 10000000,
+      "outstanding_minor": 0,
+      "cashback_used_minor": 0
+    }
+  ],
+  "transactions": [],
+  "benefits": [
+    {
+      "benefit_id": "deposit-a",
+      "kind": "deposit_rate",
+      "account_id": "account-a",
+      "card_id": null,
+      "preferred_rate_bps": 100,
+      "preferred_cap_minor": 100000000,
+      "standard_rate_bps": 100,
+      "cashback_rate_bps": 0,
+      "cashback_cap_minor": 0,
+      "categories": [],
+      "channels": [],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    },
+    {
+      "benefit_id": "cashback-a",
+      "kind": "cashback",
+      "account_id": null,
+      "card_id": "card-a",
+      "preferred_rate_bps": 0,
+      "preferred_cap_minor": 0,
+      "standard_rate_bps": 0,
+      "cashback_rate_bps": 200,
+      "cashback_cap_minor": 100000,
+      "categories": [
+        "electronics"
+      ],
+      "channels": [
+        "online",
+        "offline"
+      ],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    }
+  ]
+}

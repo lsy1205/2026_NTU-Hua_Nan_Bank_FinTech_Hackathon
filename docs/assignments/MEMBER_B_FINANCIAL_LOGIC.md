@@ -53,11 +53,11 @@ normalize_bank_data、validate_state、calculate_budget、optimize_deposits、re
 
 ## Task Checklist
 
-- [ ] P0 先把dashboard.state轉成seed與三個providerrawfixtures；實作validate_state與budget。
-- [ ] P0 做deposit與transfer，測expectedA→C30k/freequota/yearbenefit600。
-- [ ] P0 做apply_actions bank_transfer，提供C可跑通第一條slice。
-- [ ] P0 做cardrecommendation/cardpurchase/reserve/cardpayment與rollbacktests。
-- [ ] P0 回報測試與整合限制，完成assignedhandoff。
+- [x] P0 先把dashboard.state轉成seed與三個providerrawfixtures；實作validate_state與budget。
+- [x] P0 做deposit與transfer，測expectedA→C30k/freequota/yearbenefit600。
+- [x] P0 做apply_actions bank_transfer，提供C可跑通第一條slice。
+- [x] P0 做cardrecommendation/cardpurchase/reserve/cardpayment與rollbacktests。
+- [x] P0 回報測試與整合限制，完成assignedhandoff（見 backend/financial/README.md；與C的實際整合尚待進行）。
 - [ ] P1 僅在全部P0閉環穩定且C同意時間允許時進行。
 - [ ] P2 不在本次交付實作。
 
