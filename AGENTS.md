@@ -7,4 +7,4 @@
 - 永不執行真金融交易；AI僅規劃，使用者explicitapproval後才由deterministicservice模擬執行。保持資金/用途/reserve/liability/integerunit/CAS/idempotencyinvariants。
 - 不自動建立/修改/刪除AWS資源、不改IAM、不部署；需另行明確授權。保留既有Lab與設定，不把它們當產品入口覆寫。
 - 跑assignedtests並回報命令/結果、完成/未完成、contractchanges與integrationblockers；不能把mockrender視為計算或雲端成功。
-- 當前階段僅規格文件與machinecontracts/examples：不實作產品、不安裝依賴、不deploy、不commit。後續明確實作指令才依brief開發。
+- 已依使用者明確指令進入按角色實作階段；只實作該次指派的 scope。不得自動安裝套件、部署、操作雲端或 commit；相關依賴與待整合項目需記錄。C 的現況見 `docs/MEMBER_C_HANDOFF.md`。

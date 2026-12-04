@@ -1,0 +1,3 @@
+# Related runtime dependencies only. This task does not install packages.
+boto3>=1.35,<2
+jsonschema>=4.10,<5

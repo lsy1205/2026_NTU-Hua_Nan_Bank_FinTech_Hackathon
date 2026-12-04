@@ -2,6 +2,8 @@
 
 版本 1.0.0；日期 2026-12-04（Asia/Taipei）；狀態：可供開發的提案基線，尚未實作。本文為需求權威；wire field/type 以 [JSON Schema](../contracts/schemas/finflow.schema.json) 與 [OpenAPI](../contracts/openapi.yaml) 為唯一技術權威。衝突須走 [變更程序](DEVELOPMENT_GUIDELINES.md)，不可各自解釋。
 
+實作狀態補充：使用者後續已授權 C 開發，現已具備後端 adapter 與受限 fixture 閉環；B／前端／真模型與雲端驗證仍待整合。需求與契約未變，完成範圍與限制見 [C handoff](MEMBER_C_HANDOFF.md)，不可將之視為完整 P0 已驗收。
+
 ## 產品、問題與使用者
 
 FinFlow 將跨銀行資金整理成生活、儲蓄、自由支出三個虛擬用途，使用者以自然語言提出目標，單一 Agent 呼叫確定性工具產生方案，經明確確認才執行模擬交易，更新狀態後供下次規劃。主賽道 Open Finance × AI；輔以 AI Banking Agents。安全為 P1。

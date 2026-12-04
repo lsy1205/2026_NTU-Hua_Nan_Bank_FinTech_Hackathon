@@ -1,10 +1,10 @@
 # 部署與本地回退（手動規劃）
 
-現階段沒有產品source、package、buildscript或可部署zip；不要把先前Lab成功視為FinFlow部署成功。所有以下步驟為後續工作，不在本階段執行。
+規劃基線之後已完成 C 後端骨架，現況與啟動見 [backend README](../../backend/README.md) 及 [C handoff](../MEMBER_C_HANDOFF.md)。目前沒有經雲端驗證的可發布版本；B 金融模組尚缺，不要把 Lab 或離線測試當作 FinFlow 部署成功。
 
 ## Local先行
 
-A1初始化frontend並記錄npm版本/lockfile/scripts後，提供install/dev/build命令；C建立Pythonrequirements、localadapter啟動與offline tests。localbackend必須bind127.0.0.1，不開tunnel。frontendmockmode可不啟backend；locallivemode呼同OpenAPI並用memoryrepo。具體command在實作後由owner回填，不提供不存在的script假命令。
+A1初始化frontend並記錄npm版本/lockfile/scripts後，提供install/dev/build命令。C 的本地命令已提供於 backend README；Memory fixture 模式可先開工，B 模組需再整合。localbackend只bind127.0.0.1，不開tunnel；frontendmockmode不必啟backend，locallivemode呼同OpenAPI。
 
 ## Frontend GitHub→Amplify
 
