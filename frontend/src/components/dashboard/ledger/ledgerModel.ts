@@ -224,12 +224,12 @@ export interface LedgerStorage {
 }
 
 /** localStorage may be missing or throw (private mode, sandboxed frames): degrade to memory. */
-export function browserLedgerStorage(key = STORAGE_KEY, legacyKey = LEGACY_STORAGE_KEY): LedgerStorage {
+export function browserLedgerStorage(key = STORAGE_KEY, legacyKey: string | null = LEGACY_STORAGE_KEY): LedgerStorage {
   return {
     load() {
       try {
         const ls = globalThis.localStorage;
-        const raw = ls?.getItem(key) ?? ls?.getItem(legacyKey);
+        const raw = ls?.getItem(key) ?? (legacyKey ? ls?.getItem(legacyKey) : null);
         return raw ? normalizeLedger(JSON.parse(raw)) : emptyLedger();
       } catch {
         return emptyLedger();

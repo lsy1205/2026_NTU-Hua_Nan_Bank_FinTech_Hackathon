@@ -22,11 +22,12 @@ def payload_size(value):
 
 
 class DynamoRepository:
-    def __init__(self, client, table_name):
+    def __init__(self, client, table_name, *, initial_state=None):
         if not table_name:
             raise ValueError("DYNAMODB_TABLE_NAME is required")
         self.client = client
         self.table = table_name
+        self.initial_state = initial_state
 
     @staticmethod
     def key(user_id, record_id):
@@ -44,9 +45,25 @@ class DynamoRepository:
 
     def load_state(self, user_id):
         state = self._get(user_id, "STATE#CURRENT")
+        if state is not None:
+            return state
+        state = self.initial_state(user_id) if self.initial_state else None
         if state is None:
-            raise unavailable("尚未配置既有 Mock state；不會自動建立資料")
-        return state
+            raise unavailable("尚未配置此使用者的合成初始資料")
+        validate("FinancialState", state, internal=True)
+        if state["user"]["user_id"] != user_id or state["state_version"] != 0 or state["transactions"]:
+            raise DomainError("INVALID_MODULE_OUTPUT", "合成初始資料不符合使用者及版本規則", status=500)
+        item = encode({"user_id": user_id, "record_id": "STATE#CURRENT", "epoch": state["demo_epoch"],
+                       "version": 0, "payload": payload_size(state)})
+        try:
+            self.client.put_item(TableName=self.table, Item=item, ConditionExpression="attribute_not_exists(record_id)")
+            return state
+        except Exception as exc:
+            if self._error_code(exc) == "ConditionalCheckFailedException":
+                existing = self._get(user_id, "STATE#CURRENT")
+                if existing is not None:
+                    return existing
+            raise unavailable("無法建立此使用者的合成初始資料") from None
 
     def load_plan(self, user_id, epoch, plan_id):
         plan = self._get(user_id, f"PLAN#{epoch}#{plan_id}")

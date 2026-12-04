@@ -4,10 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { cloneFixture, fixtures } from '../../../mocks/fixtures';
 import { fakeApi, renderWithServices } from '../../../test/harness';
 import { LedgerView } from './LedgerView';
-import { LedgerProvider } from './useLedger';
+import { LedgerProvider, useLedger } from './useLedger';
 import { WalletCard } from './WalletCard';
 import {
   emptyLedger,
+  browserLedgerStorage,
+  STORAGE_KEY,
   monthTotals,
   normalizeLedger,
   openingForCurrent,
@@ -59,6 +61,27 @@ function renderLedger(storage = memoryStorage()) {
 }
 
 describe('ledger model', () => {
+  it('keeps each signed-in account separate from other and legacy records', () => {
+    const keys = [STORAGE_KEY, `${STORAGE_KEY}:cognito-a`, `${STORAGE_KEY}:cognito-b`];
+    const owned = { ...emptyLedger(), entries: [entry({ note: 'isolated entry' })] };
+    function Count({ owner }: { owner: string }) {
+      const { data } = useLedger();
+      return <span>{owner} entries {data.entries.length}</span>;
+    }
+    try {
+      browserLedgerStorage().save(owned);
+      browserLedgerStorage(keys[1], null).save(owned);
+      renderWithServices(<>
+        <LedgerProvider ownerId="cognito-a"><Count owner="A" /></LedgerProvider>
+        <LedgerProvider ownerId="cognito-b"><Count owner="B" /></LedgerProvider>
+      </>, { api: fakeApi(), withState: false });
+      expect(screen.getByText('A entries 1')).toBeInTheDocument();
+      expect(screen.getByText('B entries 0')).toBeInTheDocument();
+    } finally {
+      keys.forEach((key) => globalThis.localStorage.removeItem(key));
+    }
+  });
+
   it.each([
     ['120', 12_000],
     ['1,280', 128_000],

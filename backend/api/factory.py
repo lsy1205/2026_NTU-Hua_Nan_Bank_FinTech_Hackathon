@@ -8,6 +8,7 @@ from backend.agent.fallback import FallbackAgent
 from backend.api.http import HttpAPI
 from backend.models.contracts import load_example
 from backend.models.errors import unavailable
+from backend.models.time import timestamp, utc_now
 from backend.repositories.dynamodb import DynamoRepository
 from backend.repositories.memory import MemoryRepository
 from backend.services.application import Application
@@ -50,7 +51,17 @@ def build_api(*, financial_mode="fixture", cloud=False):
         if not table:
             raise unavailable("缺少 DYNAMODB_TABLE_NAME")
         ddb = session.client("dynamodb", config=Config(connect_timeout=1, read_timeout=1, retries={"total_max_attempts": 1}))
-        repository = DynamoRepository(ddb, table)
+        def new_user_state(user_id):
+            if not user_id.startswith("cognito-"):
+                return None
+            state = load_example("dashboard")["state"]
+            state["user"]["user_id"] = user_id
+            state["demo_epoch"] = f"demo-{uuid4().hex}"
+            state["as_of"] = timestamp(utc_now())
+            engine.validate_state(state)
+            return state
+
+        repository = DynamoRepository(ddb, table, initial_state=new_user_state if cloud else None)
         gate = DynamoRateGate(ddb, table)
     else:
         seed = load_example("dashboard")["state"]

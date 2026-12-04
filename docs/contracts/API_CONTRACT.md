@@ -6,9 +6,9 @@
 
 ## 共通規則
 
-cloud 全端點 Authorization Bearer JWT，由 HTTP API 驗 issuer/audience/expiry，backend 由 sub mapping 固定取得 demo-user；不要相信 body user_id。local 只有明確 loopback demo 可略 auth，禁止公開 tunnel。CORS 僅 allowlist frontend origin，非驗證。
+cloud 全端點使用 Authorization Bearer JWT。HTTP API 驗簽章、issuer、audience、expiry 與 scope，backend 從 Cognito `sub` 決定資料分區。部署設定可將原有展示帳號保留在 `demo-user`，其他帳號使用獨立的 `cognito-<sub>` 分區。local 只有受控 loopback demo 可略 auth。CORS 以 allowlist 限制前端來源。
 
-GET 回200，不變財務狀態。POST chat/cancel 僅動 plan，confirm 才動 state。chat client_request_id 在 (user,epoch) 下識別重送；同 ID+同 message+同 version 重用同 pending plan，不重複 inference；不同 payload 同 ID409 REQUEST_ID_REUSED。C 用 request mapping conditional item 保留至少 Demo session，超時未知先查既有 mapping，不盲目新建。這與 confirm idempotency 是不同用途。
+已驗證的新帳號首次讀取快照時，服務會以條件式寫入建立自己的版本 0 合成快照。GET 後續只讀資料，POST chat/cancel 僅動 plan，confirm 才能更新帳務。chat client_request_id 在 (user,epoch) 下識別重送；同 ID+同 message+同 version 重用同 pending plan，不重複 inference；不同 payload 同 ID409 REQUEST_ID_REUSED。C 用 request mapping conditional item 保留至少 Demo session，超時未知先查既有 mapping，不盲目新建。這與 confirm idempotency 是不同用途。
 
 狀態碼：400 VALIDATION_ERROR、401 UNAUTHENTICATED、403 FORBIDDEN、404 PLAN_NOT_FOUND、409 domain/version conflict、410 PLAN_EXPIRED、429 BUSY/RATE_LIMITED、500 INTERNAL_ERROR、503 DEPENDENCY_UNAVAILABLE/EXECUTION_UNKNOWN。error 統一 error.code/message/request_id/retryable；不得帶原始 exception、prompt、憑證。每個 endpoint 具體 HTTP statuses 見 OpenAPI；GET 不需要409/410。
 

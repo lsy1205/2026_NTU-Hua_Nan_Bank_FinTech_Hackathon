@@ -4,6 +4,7 @@ import {
   browserLedgerStorage,
   newEntryId,
   openingForCurrent,
+  STORAGE_KEY,
   walletBalance,
   type LedgerData,
   type LedgerEntry,
@@ -30,9 +31,15 @@ export interface LedgerValue {
 const LedgerContext = createContext<LedgerValue | null>(null);
 
 /** Local-only bookkeeping state shared by the wallet summary card and the 記帳 tab. */
-export function LedgerProvider({ children, storage: storageProp }: { children: ReactNode; storage?: LedgerStorage }) {
+export function LedgerProvider({ children, storage: storageProp, ownerId }: {
+  children: ReactNode;
+  storage?: LedgerStorage;
+  ownerId?: string;
+}) {
   const { clock } = useServices();
-  const storage = useMemo(() => storageProp ?? browserLedgerStorage(), [storageProp]);
+  const storage = useMemo(() => storageProp ?? (ownerId && ownerId !== 'demo-user'
+    ? browserLedgerStorage(`${STORAGE_KEY}:${ownerId}`, null)
+    : browserLedgerStorage()), [storageProp, ownerId]);
   const [data, setData] = useState<LedgerData>(() => storage.load());
   const [persisted, setPersisted] = useState(true);
 

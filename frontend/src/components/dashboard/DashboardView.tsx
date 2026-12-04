@@ -26,7 +26,7 @@ export function DashboardView({ dashboard }: { dashboard: DashboardResponse }) {
   const [tab, setTab] = useState<Tab>('virtual');
   const { state } = dashboard;
   return (
-    <LedgerProvider>
+    <LedgerProvider key={state.user.user_id} ownerId={state.user.user_id}>
     <div className="space-y-3">
       <SummaryCards dashboard={dashboard} extra={<WalletCard onRecord={() => setTab('ledger')} />} />
       <Card>

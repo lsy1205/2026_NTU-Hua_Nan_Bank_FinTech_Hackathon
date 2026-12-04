@@ -34,6 +34,15 @@ class DynamoTests(unittest.TestCase):
         self.assertEqual(error.exception.status, 503)
         self.client.put_item.assert_not_called()
 
+    def test_concurrent_first_access_returns_existing_state(self):
+        initial = load_example("dashboard")["state"]
+        winner = {**initial, "demo_epoch": "demo-created-by-other-request"}
+        repo = DynamoRepository(self.client, "mock-test-table", initial_state=lambda _: initial)
+        self.client.get_item.side_effect = [{}, {"Item": {"payload": {"S": json.dumps(winner)}}}]
+        self.client.put_item.side_effect = SDKError("ConditionalCheckFailedException")
+        self.assertEqual(repo.load_state("demo-user"), winner)
+        self.client.put_item.assert_called_once()
+
     def test_atomic_commit_is_two_distinct_conditioned_puts(self):
         result = load_example("confirm")
         self.repo.execute_plan("demo-user", "demo-001", result["plan"]["plan_id"], 0, result["dashboard"]["state"], result["plan"])

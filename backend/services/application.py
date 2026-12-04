@@ -68,14 +68,15 @@ class Application:
             mode = self.agent.mode
             try:
                 reply = self.agent.respond(runtime, request["message"])
+                plan = runtime.finalize()
             except DomainError as exc:
                 if not (self.allow_fallback and self.agent.mode == "bedrock" and exc.status == 503):
                     raise
                 logger.warning("AI fallback reason=%s", exc.code)
                 runtime = ToolRuntime(state, self.engine, self.clock, request["message"])
                 reply = FallbackAgent().respond(runtime, request["message"])
+                plan = runtime.finalize()
                 mode = "fallback_demo"
-            plan = runtime.finalize()
             if plan:
                 # Never display unverified model prose as the monetary explanation.
                 estimate = plan["expected_benefits"]

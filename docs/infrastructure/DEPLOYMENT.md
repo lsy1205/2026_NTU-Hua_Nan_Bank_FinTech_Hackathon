@@ -7,7 +7,7 @@
 1. 在 User Pool 建立 **public SPA app client**，選 Cognito 使用者目錄，啟用 **Authorization code grant**。設定 Managed Login 網域，app client 不設 secret。前端會自動送 `code_challenge_method=S256` 與 `state`。
 2. 建立 resource server，identifier 填 `finflow`、scope name 填 `access`。App client 允許 `openid` 和 `finflow/access`。
 3. 將 `https://<AMPLIFY_HOST>/` 同時列為 **Allowed callback URL** 與 **Allowed sign-out URL**。路徑為根目錄，含尾端 `/`。需要本機對雲端測試時，再加入 `http://localhost:5173/`，並在瀏覽器使用 `localhost`。
-4. 關閉自行註冊，透過 Console 建立一個展示帳號。從該帳號的 Cognito 使用者屬性取得 `sub`，用作 Lambda `JWT_SUBJECT`。前端載入後需完成登入才會查 dashboard，登出會清除本機 token 並前往 Cognito `/logout`。Access token 只保存在記憶體，重整或到期會重新進入登入畫面。已簽發的 access token 仍有原本的到期時間，展示 app client 可設 15 分鐘有效期。
+4. 使用 Cognito 管理帳號，可使用 Managed Login 註冊或由管理員建立帳號。具備正確 scope 的帳號使用自己的資料分區。已有單一展示帳號時，可保留它的 `sub` 作為 Lambda `JWT_SUBJECT`，延續該帳號的既有資料。完成登入才會載入 dashboard。登出會清除本機 token 並前往 Cognito `/logout`，回到登入頁可換帳號。Access token 只保存在記憶體，重整或到期會回登入頁。展示 app client 可設 15 分鐘有效期。
 
 [AWS PKCE 指南](https://docs.aws.amazon.com/cognito/latest/developerguide/using-pkce-in-authorization-code.html) · [Cognito scope](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-define-resource-servers.html) · [Cognito 登出](https://docs.aws.amazon.com/cognito/latest/developerguide/logout-endpoint.html)
 
@@ -27,7 +27,7 @@ aws dynamodb put-item --profile hackathon --region us-west-2 \
   --condition-expression 'attribute_not_exists(record_id)'
 ```
 
-Item 的 `payload` 是序列化後的完整快照。`epoch`、`version` 及 `user_id` 須和 payload 一致。Lambda 不自動寫入 seed。
+手動 seed 指令供原本映射到 `demo-user` 的展示帳號使用。新 Cognito 帳號首次存取時會從合成範本建立自己的版本 0 快照，並以條件式寫入保留已存在的資料。Item 的 `epoch`、`version` 及 `user_id` 須和完整 `payload` 一致。
 
 ## 3. Lambda 與 Bedrock
 
@@ -51,7 +51,7 @@ python3.12 scripts/package_backend.py \
 | `DEMO_USER_ID` | `demo-user` |
 | `JWT_ISSUER` | `https://cognito-idp.us-west-2.amazonaws.com/<USER_POOL_ID>` |
 | `JWT_AUDIENCE` | Cognito public app client ID |
-| `JWT_SUBJECT` | 展示使用者的 Cognito `sub` |
+| `JWT_SUBJECT` | 選填，僅原展示帳號的 Cognito `sub`，用來保留原分區資料 |
 | `JWT_REQUIRED_SCOPE` | `finflow/access` |
 | `AI_MODE` | `fallback_demo` 或 `bedrock` |
 | `ALLOW_FALLBACK_DEMO` | 固定腳本用 `true`。驗證真推論可先用 `false` |
@@ -99,6 +99,6 @@ VITE_COGNITO_SCOPE=finflow/access
 
 ## 6. 雲端驗收順序
 
-1. 用無登入的 `GET /dashboard` 確認 `401`。用錯 scope 確認拒絕。用未列入 `JWT_SUBJECT` 的 Cognito 使用者確認 `403`。在 CloudWatch 核對未授權請求沒有觸發金融或 Bedrock 流程。
+1. 用無登入的 `GET /dashboard` 確認 `401`，用錯 scope 確認拒絕。兩個合法帳號分別讀取自己的初始快照，確認以另一個帳號讀取方案時回 `404`。在 CloudWatch 核對未授權請求沒有觸發金融或 Bedrock 流程。
 2. 從 Amplify 網域登入展示帳號，Dashboard 成功取得版號 0。登出後回到 FinFlow 登入畫面。再用展示帳號登入，依序完成 NT$600 存款及 NT$60 付款方案，確認同 key 重送只執行一次。
 3. 啟用 Bedrock 後重跑一條 chat，確認由 tool calling 產生待確認方案，且畫面標示與實際 mode 一致。雲端已驗證前，本機回退與啟動命令見 [後端 README](../../backend/README.md)。

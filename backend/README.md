@@ -71,9 +71,9 @@ python -m unittest discover -s backend/tests -t . -v
 
 這些 adapter 已編寫及離線測試，**未連線驗證或部署**。選擇 Bedrock 需明確設定 `AI_MODE=bedrock`、`BEDROCK_MODEL_ID`；本機使用 `hackathon` profile／`us-west-2`，不保存憑證。必須停止其他獨立呼叫或統一團隊 gate；單一 local process gate 無法限制其他程序。
 
-Lambda 使用 `REPOSITORY_MODE=dynamodb`、`AUTH_MODE=jwt`、B 模組和 Execution Role。API Gateway JWT authorizer 驗證 Cognito 簽章，Lambda 再確認 `token_use=access`、issuer、client ID、scope、到期時間與固定 `JWT_SUBJECT`，映射至 `DEMO_USER_ID`。部署者須限制 Lambda invoke 邊界。設定步驟見 [AWS 整合手冊](../docs/infrastructure/DEPLOYMENT.md)。
+Lambda 使用 `REPOSITORY_MODE=dynamodb`、`AUTH_MODE=jwt`、B 模組和 Execution Role。API Gateway JWT authorizer 驗證 Cognito 簽章，Lambda 再確認 token 類型、issuer、client ID、scope 與到期時間，依已驗證的 Cognito `sub` 決定資料分區。可選填 `JWT_SUBJECT` 保留原展示帳號的 `DEMO_USER_ID` 分區。部署設定見 [AWS 整合手冊](../docs/infrastructure/DEPLOYMENT.md)。
 
-Table 必須已具備服務自己的 synthetic state envelope，並非舊 Lab item：`user_id=demo-user`、`record_id=STATE#CURRENT`、`epoch`、`version`、`payload`（FinancialState JSON 字串）。程式不自動 seed。其他 items 為 PLAN／CHAT 及 SYSTEM RATE；不要把 Lab 的金融數字欄位當服務 snapshot。
+雲端新帳號首次讀取時以條件式寫入建立 `STATE#CURRENT` 的版本 0 合成快照。每個帳號各有 snapshot、PLAN／CHAT 資料，原展示分區沿用既有 seed。Bedrock 限流使用共用的 SYSTEM RATE item。
 
 本地 ZIP 打包（dependency directory 須由環境擁有者預先備妥完整相容套件，本腳本不安裝）：
 

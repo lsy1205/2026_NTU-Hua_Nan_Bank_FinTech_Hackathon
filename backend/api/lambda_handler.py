@@ -7,6 +7,7 @@ import base64
 import json
 import math
 import os
+import re
 import time
 from uuid import uuid4
 
@@ -15,14 +16,14 @@ from backend.api.http import decode_json, error_response
 from backend.models.errors import DomainError
 
 _api = None
+COGNITO_SUB = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
 def authorized_user(event):
     claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
     issuer, audience = os.environ.get("JWT_ISSUER"), os.environ.get("JWT_AUDIENCE")
-    subject = os.environ.get("JWT_SUBJECT")
     required_scope = os.environ.get("JWT_REQUIRED_SCOPE")
-    if not isinstance(claims, dict) or not claims or not all((issuer, audience, subject, required_scope)):
+    if not isinstance(claims, dict) or not claims or not all((issuer, audience, required_scope)):
         raise DomainError("UNAUTHENTICATED", "需要已配置的 JWT authorizer", status=401)
     audiences = claims.get("aud", claims.get("client_id"))
     if isinstance(audiences, str):
@@ -41,9 +42,12 @@ def authorized_user(event):
     scopes = claims.get("scope")
     if not isinstance(scopes, str) or required_scope not in scopes.split():
         raise DomainError("FORBIDDEN", "此登入缺少 FinFlow API 權限", status=403)
-    if claims.get("sub") != subject:
-        raise DomainError("FORBIDDEN", "此身分未授權給展示使用者", status=403)
-    return os.environ.get("DEMO_USER_ID", "demo-user")
+    subject = claims.get("sub")
+    if not isinstance(subject, str) or not COGNITO_SUB.fullmatch(subject):
+        raise DomainError("FORBIDDEN", "此登入缺少有效的 Cognito 使用者識別", status=403)
+    if subject == os.environ.get("JWT_SUBJECT"):
+        return os.environ.get("DEMO_USER_ID", "demo-user")
+    return f"cognito-{subject}"
 
 
 def lambda_handler(event, context):

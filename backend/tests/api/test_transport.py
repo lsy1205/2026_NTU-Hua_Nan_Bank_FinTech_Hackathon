@@ -7,7 +7,7 @@ import time
 import unittest
 from copy import deepcopy
 from datetime import datetime, timezone
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from backend.agent.fallback import FallbackAgent
 from backend.api import lambda_handler as handler
@@ -17,6 +17,7 @@ from backend.api.local_server import make_server
 from backend.models.contracts import load_example, validate
 from backend.models.errors import DomainError
 from backend.repositories.memory import MemoryRepository
+from backend.repositories.dynamodb import encode, payload_size
 from backend.services.application import Application
 from backend.services.financial_adapter import FixtureFinancialEngine
 
@@ -118,10 +119,13 @@ class LocalTransportTests(unittest.TestCase):
 
 
 class LambdaTests(unittest.TestCase):
+    legacy_sub = "11111111-1111-4111-8111-111111111111"
+    new_sub = "22222222-2222-4222-8222-222222222222"
+
     def setUp(self):
         self.env = patch.dict(os.environ, {
             "JWT_ISSUER": "https://issuer.invalid", "JWT_AUDIENCE": "demo-client",
-            "JWT_SUBJECT": "synthetic-sub", "JWT_REQUIRED_SCOPE": "finflow/access", "DEMO_USER_ID": "demo-user",
+            "JWT_SUBJECT": self.legacy_sub, "JWT_REQUIRED_SCOPE": "finflow/access", "DEMO_USER_ID": "demo-user",
         })
         self.env.start()
         self.addCleanup(self.env.stop)
@@ -130,7 +134,7 @@ class LambdaTests(unittest.TestCase):
         self.addCleanup(self.cache.stop)
         self.event = {"version": "2.0", "rawPath": "/dashboard", "headers": {}, "requestContext": {
             "http": {"method": "GET"}, "authorizer": {"jwt": {"claims": {
-                "iss": "https://issuer.invalid", "client_id": "demo-client", "sub": "synthetic-sub",
+                "iss": "https://issuer.invalid", "client_id": "demo-client", "sub": self.legacy_sub,
                 "exp": str(int(time.time()) + 300), "token_use": "access", "scope": "openid finflow/access",
             }}},
         }}
@@ -164,6 +168,54 @@ class LambdaTests(unittest.TestCase):
                 event["requestContext"]["authorizer"]["jwt"]["claims"].update(changes)
                 self.assertEqual(handler.lambda_handler(event, None)["statusCode"], status)
                 factory.assert_not_called()
+
+    def test_cognito_accounts_have_isolated_snapshots_and_plans(self):
+        dashboard = load_example("payment_dashboard")
+        legacy_state = dashboard["state"]
+        legacy_plan = load_example("confirm")["plan"]
+        records = {
+            ("demo-user", "STATE#CURRENT"): encode({"payload": payload_size(legacy_state)}),
+            ("demo-user", f"PLAN#{legacy_state['demo_epoch']}#{legacy_plan['plan_id']}"):
+                encode({"payload": payload_size(legacy_plan)}),
+        }
+        client = Mock()
+
+        def read(*, Key, **kwargs):
+            key = (Key["user_id"]["S"], Key["record_id"]["S"])
+            return {"Item": records[key]} if key in records else {}
+
+        def create(*, Item, ConditionExpression, **kwargs):
+            key = (Item["user_id"]["S"], Item["record_id"]["S"])
+            self.assertEqual(ConditionExpression, "attribute_not_exists(record_id)")
+            self.assertNotIn(key, records)
+            records[key] = Item
+
+        client.get_item.side_effect = read
+        client.put_item.side_effect = create
+        with patch.dict(os.environ, {"AUTH_MODE": "jwt", "REPOSITORY_MODE": "dynamodb",
+                                     "DYNAMODB_TABLE_NAME": "test-table", "AWS_PROFILE": "",
+                                     "AI_MODE": "fallback_demo", "ALLOW_FALLBACK_DEMO": "true"}), patch("boto3.Session") as session:
+            session.return_value.client.return_value = client
+            api = build_api(financial_mode="module", cloud=True)
+
+        with patch.object(handler, "_api", api):
+            legacy = handler.lambda_handler(self.event, None)
+            self.assertEqual(legacy["statusCode"], 200)
+            self.assertEqual(json.loads(legacy["body"])["state"], legacy_state)
+            newcomer = deepcopy(self.event)
+            newcomer["requestContext"]["authorizer"]["jwt"]["claims"]["sub"] = self.new_sub
+            result = handler.lambda_handler(newcomer, None)
+            self.assertEqual(result["statusCode"], 200, result)
+            state = json.loads(result["body"])["state"]
+            self.assertEqual(state["user"]["user_id"], f"cognito-{self.new_sub}")
+            self.assertNotEqual(state["demo_epoch"], legacy_state["demo_epoch"])
+            self.assertEqual((state["state_version"], state["transactions"]), (0, []))
+            again = handler.lambda_handler(newcomer, None)
+            self.assertEqual(json.loads(again["body"])["state"], state)
+            self.assertEqual(client.put_item.call_count, 1)
+            path = f"/plans/{legacy_plan['plan_id']}"
+            self.assertEqual(handler.lambda_handler({**self.event, "rawPath": path}, None)["statusCode"], 200)
+            self.assertEqual(handler.lambda_handler({**newcomer, "rawPath": path}, None)["statusCode"], 404)
 
     def test_base64_chat_body_and_invalid_content_type(self):
         self.event.update(rawPath="/agent/chat", headers={"content-type": "application/json"}, isBase64Encoded=True, body=base64.b64encode(json.dumps(load_example("chat_request")).encode()).decode())

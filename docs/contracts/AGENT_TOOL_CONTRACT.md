@@ -41,7 +41,7 @@ BudgetResult：allocated/reserved/spendable/budget_remaining 四種值不能混�
 
 ## Orchestration
 
-先 snapshot + relevant benefits 作可信 tool context；首輪 Converse 收到 tool_use 時，保留 assistant output 與 toolUseId，執行白名單，回 user role toolResult（同 ID）。最後一輪限制輸出結束；超2輪或4工具回 TOOL_BUDGET_EXCEEDED。需要 create_financial_plan 但尚無 candidate 時，可由 orchestrator 依已驗證工具結果 finalize，不需要額外 LLM round。LLM 不可決定繞過確認。
+先 snapshot + relevant benefits 作可信 tool context。首輪 Converse 收到 tool_use 時，保留 assistant output 與 toolUseId，執行白名單，回 user role toolResult（同 ID）。第二輪的白名單工具請求可在本機處理，再由 orchestrator 依已驗證的唯一候選建立待確認方案。最多兩次模型呼叫，至多四個工具（含建立方案），工具超額回 TOOL_BUDGET_EXCEEDED。LLM 不可決定繞過確認。
 
 每個 request 中至多一個 plan；選到多個候選須提問澄清。Tool exception 回 error result，不捏造成功。解釋中的金額由 template 引用 deterministic estimate，不讓 LLM 覆蓋；說明與數值衝突時採可信 template 並記錄錯誤。
 

@@ -59,12 +59,36 @@ class AgentTests(unittest.TestCase):
             self.runtime.run("create_financial_plan", {"candidate_id": "candidate-deposit-001", "user_intent": "test"})
         self.assertEqual(error.exception.code, "INVALID_CANDIDATE")
 
-    def test_third_round_and_tool_budgets_are_rejected(self):
-        self.client.converse.side_effect = [tool_output(), tool_output()]
+    def test_final_round_tool_result_can_finish_a_plan_without_a_third_call(self):
+        self.client.converse.side_effect = [tool_output("get_accounts", {}), tool_output()]
+        app = Application(MemoryRepository(self.state), self.engine, self.agent, clock=self.clock, allow_fallback=True)
+        output = app.chat("demo-user", {
+            "message": self.runtime.user_intent, "client_request_id": "chat-final-tool",
+            "expected_state_version": 0, "demo_epoch": "demo-001",
+        })
+        self.assertEqual(output["mode"], "bedrock")
+        self.assertEqual(output["plan"]["status"], "pending_confirmation")
+        self.assertEqual([tool["name"] for tool in output["tool_trace"]],
+                         ["get_accounts", "optimize_deposits", "create_financial_plan"])
+        self.assertEqual(app.repository.load_state("demo-user"), self.state)
+        self.assertEqual(self.client.converse.call_count, 2)
+
+    def test_budget_reply_uses_authoritative_tool_values(self):
+        self.client.converse.side_effect = [tool_output("get_accounts", {}),
+                                            tool_output("calculate_budget", {"virtual_account_id": "virtual-c"})]
+        reply = self.agent.respond(self.runtime, "還有多少自由支出預算？")
+        self.assertIn("自由支出可用資金 NT$20,000.00，剩餘預算 NT$20,000.00", reply)
+        self.assertIsNone(self.runtime.finalize())
+
+    def test_tool_budgets_are_rejected(self):
+        final = tool_output("get_accounts", {})
+        final["output"]["message"]["content"] *= 4
+        self.client.converse.side_effect = [tool_output("get_accounts", {}), final]
         with self.assertRaises(DomainError) as error:
             self.agent.respond(self.runtime, "test")
         self.assertEqual(error.exception.code, "TOOL_BUDGET_EXCEEDED")
         self.assertEqual(self.client.converse.call_count, 2)
+        self.assertEqual(len(self.runtime.trace), 1)
         runtime = ToolRuntime(self.state, self.engine, self.clock, "test")
         for _ in range(4):
             runtime.run("get_accounts", {})

@@ -4,7 +4,7 @@
     {
       "toolSpec": {
         "name": "get_accounts",
-        "description": "唯讀 state.accounts",
+        "description": "使用者要列出銀行帳戶、餘額或帳戶明細時使用。存款、付款或轉帳的規劃工具可自行讀取帳戶，不需要先呼叫本工具。",
         "inputSchema": {
           "json": {
             "type": "object",
@@ -18,7 +18,7 @@
     {
       "toolSpec": {
         "name": "get_virtual_accounts",
-        "description": "唯讀 ABC 與 allocation",
+        "description": "使用者要看虛擬帳戶或用途分配時使用。計算可用預算請直接使用 calculate_budget。",
         "inputSchema": {
           "json": {
             "type": "object",
@@ -46,7 +46,7 @@
     {
       "toolSpec": {
         "name": "get_financial_benefits",
-        "description": "完整 Mock 條件",
+        "description": "使用者要列出模擬優惠條款時使用。存款優化或推薦刷卡時直接使用規劃工具。",
         "inputSchema": {
           "json": {
             "type": "object",
@@ -74,7 +74,7 @@
     {
       "toolSpec": {
         "name": "calculate_budget",
-        "description": "cash allocation/reserve/spent/budget_remaining",
+        "description": "使用者詢問還能花多少或剩餘預算時，計算指定用途的可用資金及預算。未指定用途時使用自由支出 virtual-c。",
         "inputSchema": {
           "json": {
             "type": "object",
@@ -95,7 +95,7 @@
     {
       "toolSpec": {
         "name": "optimize_deposits",
-        "description": "不更動 state，回 candidate_id",
+        "description": "使用者想提高存款利息、調整存款或比較存款收益時，直接計算符合最低生活資金的存款優化候選。未指定期間時用 365 天。",
         "inputSchema": {
           "json": {
             "type": "object",
@@ -124,7 +124,7 @@
     {
       "toolSpec": {
         "name": "recommend_payment",
-        "description": "回 payment candidate_id 及 alternatives",
+        "description": "使用者提供消費金額並詢問用哪張信用卡、付款方式或回饋時，直接計算付款候選與各卡實得回饋。",
         "inputSchema": {
           "json": {
             "type": "object",

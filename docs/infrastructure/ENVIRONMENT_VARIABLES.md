@@ -15,7 +15,7 @@
 | AUTH_MODE | backend | local_demo / jwt | local_demo只bindloopback；cloud強制jwt |
 | DEMO_USER_ID | backend | demo-user | JWTsub由serverallowlistmapping，不能client選 |
 | JWT_ISSUER / JWT_AUDIENCE | API Gateway 與 Lambda | Cognito User Pool issuer／public app client ID | 兩端一致。Lambda 再比對 access token 的 `client_id`。 |
-| JWT_SUBJECT | Lambda backend | <VERIFIED_SYNTHETIC_DEMO_SUBJECT> | 單一展示身分 allowlist；只信任 HTTP API 已驗證的 JWT claims，映射到 DEMO_USER_ID |
+| JWT_SUBJECT | Lambda backend | 選填 `<LEGACY_DEMO_SUBJECT>` | 保留原展示帳號的 `DEMO_USER_ID` 資料分區。其他合法 Cognito 帳號使用自己的 `cognito-<sub>` 分區。 |
 | JWT_REQUIRED_SCOPE | API Gateway 各 route 與 Lambda | `finflow/access` | Cognito resource server 的完整 scope，三方一致。 |
 | ALLOWED_ORIGIN | APIinfra/localadapter | <VERIFIED_FRONTEND_ORIGIN> | 精確origin，CORS非auth；不設*給敏感API |
 | VITE_API_MODE | frontend public | mock / live | build時固定，mock不呼cloud |
