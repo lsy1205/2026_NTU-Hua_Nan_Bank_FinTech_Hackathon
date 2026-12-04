@@ -1,0 +1,236 @@
+{
+  "contract_version": "1.0.0",
+  "tools": [
+    {
+      "toolSpec": {
+        "name": "get_accounts",
+        "description": "唯讀 state.accounts",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "get_virtual_accounts",
+        "description": "唯讀 ABC 與 allocation",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "get_transactions",
+        "description": "最近50筆",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "get_financial_benefits",
+        "description": "完整 Mock 條件",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "get_financial_goals",
+        "description": "取 state.goals",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "calculate_budget",
+        "description": "cash allocation/reserve/spent/budget_remaining",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {
+              "virtual_account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+              }
+            },
+            "required": [
+              "virtual_account_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "optimize_deposits",
+        "description": "不更動 state，回 candidate_id",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {
+              "horizon_days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 365
+              },
+              "minimum_living_minor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+              }
+            },
+            "required": [
+              "horizon_days",
+              "minimum_living_minor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "recommend_payment",
+        "description": "回 payment candidate_id 及 alternatives",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+              },
+              "virtual_account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "online",
+                  "offline"
+                ]
+              },
+              "merchant": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "amount_minor",
+              "virtual_account_id",
+              "category",
+              "channel",
+              "merchant"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "plan_transfer",
+        "description": "限制單用途未保留資金",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {
+              "source_account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+              },
+              "destination_account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+              },
+              "virtual_account_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+              }
+            },
+            "required": [
+              "source_account_id",
+              "destination_account_id",
+              "amount_minor",
+              "virtual_account_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "toolSpec": {
+        "name": "create_financial_plan",
+        "description": "僅保存已驗證候選為 pending_confirmation",
+        "inputSchema": {
+          "json": {
+            "type": "object",
+            "properties": {
+              "candidate_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+              },
+              "user_intent": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "candidate_id",
+              "user_intent"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

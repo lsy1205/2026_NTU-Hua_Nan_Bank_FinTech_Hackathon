@@ -1,0 +1,39 @@
+{
+  "accounts": [
+    {
+      "account_id": "account-a",
+      "bank_id": "mock-bank-a",
+      "name": "Mock Account A",
+      "currency": "TWD",
+      "balance_minor": 5000000,
+      "available_balance_minor": 5000000,
+      "minimum_balance_minor": 2000000,
+      "free_transfers_remaining": 1,
+      "transfer_fee_minor": 1500
+    },
+    {
+      "account_id": "account-b",
+      "bank_id": "mock-bank-b",
+      "name": "Mock Account B",
+      "currency": "TWD",
+      "balance_minor": 8000000,
+      "available_balance_minor": 8000000,
+      "minimum_balance_minor": 0,
+      "free_transfers_remaining": 0,
+      "transfer_fee_minor": 1500
+    },
+    {
+      "account_id": "account-c",
+      "bank_id": "mock-bank-c",
+      "name": "Mock Account C",
+      "currency": "TWD",
+      "balance_minor": 2000000,
+      "available_balance_minor": 2000000,
+      "minimum_balance_minor": 0,
+      "free_transfers_remaining": 0,
+      "transfer_fee_minor": 1500
+    }
+  ],
+  "state_version": 0,
+  "demo_epoch": "demo-001"
+}

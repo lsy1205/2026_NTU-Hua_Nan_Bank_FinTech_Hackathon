@@ -1,0 +1,63 @@
+{
+  "plan_id": "plan-deposit-001",
+  "user_id": "demo-user",
+  "demo_epoch": "demo-001",
+  "base_state_version": 0,
+  "plan_type": "deposit_optimization",
+  "user_intent": "提高利息，保留兩萬元生活流動資金",
+  "actions": [
+    {
+      "action_id": "action-001",
+      "type": "bank_transfer",
+      "amount_minor": 3000000,
+      "source_account_id": "account-a",
+      "destination_account_id": "account-c",
+      "fee_minor": 0,
+      "fee_virtual_account_id": null,
+      "uses_free_transfer": true,
+      "purpose_moves": [
+        {
+          "virtual_account_id": "virtual-a",
+          "amount_minor": 1000000
+        },
+        {
+          "virtual_account_id": "virtual-b",
+          "amount_minor": 2000000
+        }
+      ]
+    }
+  ],
+  "expected_benefits": {
+    "horizon_days": 365,
+    "interest_before_minor": 270000,
+    "interest_after_minor": 330000,
+    "transfer_cost_minor": 0,
+    "net_benefit_minor": 60000,
+    "cashback_minor": 0,
+    "assumptions": [
+      "所有金額為 TWD minor units",
+      "365 天單利；固定虛構利率；不計稅與複利",
+      "生活用途合計不減少；account-a 保留 NT$20,000"
+    ]
+  },
+  "constraints": {
+    "minimum_living_minor": 2000000,
+    "protected_virtual_accounts": [
+      "virtual-a",
+      "virtual-b"
+    ],
+    "max_transfer_cost_minor": 0
+  },
+  "reasoning": [
+    "C 優惠額度尚餘 NT$30,000，年利率 3% 高於 A 的 1%",
+    "使用 A 一次免費轉帳；保留各虛擬用途總額"
+  ],
+  "required_confirmations": [
+    "此為模擬跨行轉帳，確認後更新 Demo 狀態"
+  ],
+  "risk_assessment": null,
+  "created_at": "2026-12-04T06:00:00Z",
+  "expires_at": "2026-12-04T06:10:00Z",
+  "status": "cancelled",
+  "execution": null
+}

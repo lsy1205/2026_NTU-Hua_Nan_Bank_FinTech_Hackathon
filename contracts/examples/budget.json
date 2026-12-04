@@ -1,0 +1,7 @@
+{
+  "virtual_account_id": "virtual-c",
+  "allocated_minor": 2000000,
+  "reserved_minor": 300000,
+  "spendable_minor": 1700000,
+  "budget_remaining_minor": 1700000
+}

@@ -1,0 +1,411 @@
+{
+  "plan": {
+    "plan_id": "plan-deposit-001",
+    "user_id": "demo-user",
+    "demo_epoch": "demo-001",
+    "base_state_version": 0,
+    "plan_type": "deposit_optimization",
+    "user_intent": "提高利息，保留兩萬元生活流動資金",
+    "actions": [
+      {
+        "action_id": "action-001",
+        "type": "bank_transfer",
+        "amount_minor": 3000000,
+        "source_account_id": "account-a",
+        "destination_account_id": "account-c",
+        "fee_minor": 0,
+        "fee_virtual_account_id": null,
+        "uses_free_transfer": true,
+        "purpose_moves": [
+          {
+            "virtual_account_id": "virtual-a",
+            "amount_minor": 1000000
+          },
+          {
+            "virtual_account_id": "virtual-b",
+            "amount_minor": 2000000
+          }
+        ]
+      }
+    ],
+    "expected_benefits": {
+      "horizon_days": 365,
+      "interest_before_minor": 270000,
+      "interest_after_minor": 330000,
+      "transfer_cost_minor": 0,
+      "net_benefit_minor": 60000,
+      "cashback_minor": 0,
+      "assumptions": [
+        "所有金額為 TWD minor units",
+        "365 天單利；固定虛構利率；不計稅與複利",
+        "生活用途合計不減少；account-a 保留 NT$20,000"
+      ]
+    },
+    "constraints": {
+      "minimum_living_minor": 2000000,
+      "protected_virtual_accounts": [
+        "virtual-a",
+        "virtual-b"
+      ],
+      "max_transfer_cost_minor": 0
+    },
+    "reasoning": [
+      "C 優惠額度尚餘 NT$30,000，年利率 3% 高於 A 的 1%",
+      "使用 A 一次免費轉帳；保留各虛擬用途總額"
+    ],
+    "required_confirmations": [
+      "此為模擬跨行轉帳，確認後更新 Demo 狀態"
+    ],
+    "risk_assessment": null,
+    "created_at": "2026-12-04T06:00:00Z",
+    "expires_at": "2026-12-04T06:10:00Z",
+    "status": "executed",
+    "execution": {
+      "receipt_id": "receipt-001",
+      "plan_id": "plan-deposit-001",
+      "idempotency_key": "demo-confirm-001",
+      "demo_epoch": "demo-001",
+      "state_version": 1,
+      "transaction_ids": [
+        "tx-transfer-001"
+      ],
+      "executed_at": "2026-12-04T06:01:00Z"
+    }
+  },
+  "receipt": {
+    "receipt_id": "receipt-001",
+    "plan_id": "plan-deposit-001",
+    "idempotency_key": "demo-confirm-001",
+    "demo_epoch": "demo-001",
+    "state_version": 1,
+    "transaction_ids": [
+      "tx-transfer-001"
+    ],
+    "executed_at": "2026-12-04T06:01:00Z"
+  },
+  "dashboard": {
+    "state": {
+      "schema_version": "1.0.0",
+      "demo_epoch": "demo-001",
+      "state_version": 1,
+      "as_of": "2026-12-04T06:01:00Z",
+      "currency": "TWD",
+      "user": {
+        "user_id": "demo-user",
+        "display_name": "Demo User",
+        "is_mock": true,
+        "currency": "TWD"
+      },
+      "banks": [
+        {
+          "bank_id": "mock-bank-a",
+          "name": "Mock Bank A",
+          "provider": "mock",
+          "source_url": null
+        },
+        {
+          "bank_id": "mock-bank-b",
+          "name": "Mock Bank B",
+          "provider": "mock",
+          "source_url": null
+        },
+        {
+          "bank_id": "mock-bank-c",
+          "name": "Mock Bank C",
+          "provider": "mock",
+          "source_url": null
+        }
+      ],
+      "accounts": [
+        {
+          "account_id": "account-a",
+          "bank_id": "mock-bank-a",
+          "name": "Mock Account A",
+          "currency": "TWD",
+          "balance_minor": 2000000,
+          "available_balance_minor": 2000000,
+          "minimum_balance_minor": 2000000,
+          "free_transfers_remaining": 0,
+          "transfer_fee_minor": 1500
+        },
+        {
+          "account_id": "account-b",
+          "bank_id": "mock-bank-b",
+          "name": "Mock Account B",
+          "currency": "TWD",
+          "balance_minor": 8000000,
+          "available_balance_minor": 8000000,
+          "minimum_balance_minor": 0,
+          "free_transfers_remaining": 0,
+          "transfer_fee_minor": 1500
+        },
+        {
+          "account_id": "account-c",
+          "bank_id": "mock-bank-c",
+          "name": "Mock Account C",
+          "currency": "TWD",
+          "balance_minor": 5000000,
+          "available_balance_minor": 5000000,
+          "minimum_balance_minor": 0,
+          "free_transfers_remaining": 0,
+          "transfer_fee_minor": 1500
+        }
+      ],
+      "virtual_accounts": [
+        {
+          "virtual_account_id": "virtual-a",
+          "name": "生活",
+          "purpose": "living",
+          "budget_minor": 3000000,
+          "spent_minor": 0,
+          "protected": true
+        },
+        {
+          "virtual_account_id": "virtual-b",
+          "name": "儲蓄",
+          "purpose": "savings",
+          "budget_minor": 10000000,
+          "spent_minor": 0,
+          "protected": true
+        },
+        {
+          "virtual_account_id": "virtual-c",
+          "name": "自由支出",
+          "purpose": "discretionary",
+          "budget_minor": 2000000,
+          "spent_minor": 0,
+          "protected": false
+        }
+      ],
+      "allocations": [
+        {
+          "account_id": "account-a",
+          "virtual_account_id": "virtual-a",
+          "allocated_minor": 2000000,
+          "reserved_minor": 0
+        },
+        {
+          "account_id": "account-b",
+          "virtual_account_id": "virtual-b",
+          "allocated_minor": 8000000,
+          "reserved_minor": 0
+        },
+        {
+          "account_id": "account-c",
+          "virtual_account_id": "virtual-a",
+          "allocated_minor": 1000000,
+          "reserved_minor": 0
+        },
+        {
+          "account_id": "account-c",
+          "virtual_account_id": "virtual-b",
+          "allocated_minor": 2000000,
+          "reserved_minor": 0
+        },
+        {
+          "account_id": "account-c",
+          "virtual_account_id": "virtual-c",
+          "allocated_minor": 2000000,
+          "reserved_minor": 0
+        }
+      ],
+      "credit_cards": [
+        {
+          "card_id": "card-a",
+          "bank_id": "mock-bank-a",
+          "name": "Mock Card A",
+          "credit_limit_minor": 10000000,
+          "outstanding_minor": 0,
+          "cashback_used_minor": 0
+        },
+        {
+          "card_id": "card-b",
+          "bank_id": "mock-bank-b",
+          "name": "Mock Card B",
+          "credit_limit_minor": 10000000,
+          "outstanding_minor": 0,
+          "cashback_used_minor": 9000
+        }
+      ],
+      "transactions": [
+        {
+          "transaction_id": "tx-transfer-001",
+          "plan_id": "plan-deposit-001",
+          "action_id": "action-001",
+          "kind": "bank_transfer",
+          "amount_minor": 3000000,
+          "expense_minor": 0,
+          "currency": "TWD",
+          "source_account_id": "account-a",
+          "destination_account_id": "account-c",
+          "virtual_account_id": null,
+          "card_id": null,
+          "estimated_cashback_minor": 0,
+          "created_at": "2026-12-04T06:01:00Z",
+          "is_mock": true
+        }
+      ],
+      "benefits": [
+        {
+          "benefit_id": "deposit-a",
+          "kind": "deposit_rate",
+          "bank_id": "mock-bank-a",
+          "account_id": "account-a",
+          "card_id": null,
+          "preferred_rate_bps": 100,
+          "preferred_cap_minor": 100000000,
+          "standard_rate_bps": 100,
+          "cashback_rate_bps": 0,
+          "cashback_cap_minor": 0,
+          "categories": [],
+          "channels": [],
+          "eligible": true,
+          "registration_required": false,
+          "registered": false,
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": "2027-12-31T23:59:59Z",
+          "source_type": "mock",
+          "source_url": null,
+          "retrieved_at": "2026-12-04T06:00:00Z",
+          "conditions": [
+            "完全虛構優惠；僅供展示",
+            "利率於試算期間固定"
+          ]
+        },
+        {
+          "benefit_id": "deposit-b",
+          "kind": "deposit_rate",
+          "bank_id": "mock-bank-b",
+          "account_id": "account-b",
+          "card_id": null,
+          "preferred_rate_bps": 200,
+          "preferred_cap_minor": 10000000,
+          "standard_rate_bps": 50,
+          "cashback_rate_bps": 0,
+          "cashback_cap_minor": 0,
+          "categories": [],
+          "channels": [],
+          "eligible": true,
+          "registration_required": false,
+          "registered": false,
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": "2027-12-31T23:59:59Z",
+          "source_type": "mock",
+          "source_url": null,
+          "retrieved_at": "2026-12-04T06:00:00Z",
+          "conditions": [
+            "完全虛構優惠；僅供展示",
+            "利率於試算期間固定"
+          ]
+        },
+        {
+          "benefit_id": "deposit-c",
+          "kind": "deposit_rate",
+          "bank_id": "mock-bank-c",
+          "account_id": "account-c",
+          "card_id": null,
+          "preferred_rate_bps": 300,
+          "preferred_cap_minor": 5000000,
+          "standard_rate_bps": 50,
+          "cashback_rate_bps": 0,
+          "cashback_cap_minor": 0,
+          "categories": [],
+          "channels": [],
+          "eligible": true,
+          "registration_required": false,
+          "registered": false,
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": "2027-12-31T23:59:59Z",
+          "source_type": "mock",
+          "source_url": null,
+          "retrieved_at": "2026-12-04T06:00:00Z",
+          "conditions": [
+            "完全虛構優惠；僅供展示",
+            "利率於試算期間固定"
+          ]
+        },
+        {
+          "benefit_id": "cashback-a",
+          "kind": "cashback",
+          "bank_id": "mock-bank-a",
+          "account_id": null,
+          "card_id": "card-a",
+          "preferred_rate_bps": 0,
+          "preferred_cap_minor": 0,
+          "standard_rate_bps": 0,
+          "cashback_rate_bps": 200,
+          "cashback_cap_minor": 100000,
+          "categories": [
+            "electronics"
+          ],
+          "channels": [
+            "online",
+            "offline"
+          ],
+          "eligible": true,
+          "registration_required": false,
+          "registered": false,
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": "2027-12-31T23:59:59Z",
+          "source_type": "mock",
+          "source_url": null,
+          "retrieved_at": "2026-12-04T06:00:00Z",
+          "conditions": [
+            "完全虛構優惠；僅供展示",
+            "利率於試算期間固定"
+          ]
+        },
+        {
+          "benefit_id": "cashback-b",
+          "kind": "cashback",
+          "bank_id": "mock-bank-b",
+          "account_id": null,
+          "card_id": "card-b",
+          "preferred_rate_bps": 0,
+          "preferred_cap_minor": 0,
+          "standard_rate_bps": 0,
+          "cashback_rate_bps": 500,
+          "cashback_cap_minor": 10000,
+          "categories": [
+            "electronics"
+          ],
+          "channels": [
+            "online",
+            "offline"
+          ],
+          "eligible": true,
+          "registration_required": false,
+          "registered": false,
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": "2027-12-31T23:59:59Z",
+          "source_type": "mock",
+          "source_url": null,
+          "retrieved_at": "2026-12-04T06:00:00Z",
+          "conditions": [
+            "完全虛構優惠；僅供展示",
+            "利率於試算期間固定"
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "goal_id": "goal-living",
+          "virtual_account_id": "virtual-a",
+          "name": "保留生活流動資金",
+          "target_minor": 3000000,
+          "due_at": null,
+          "minimum_liquid_minor": 2000000
+        }
+      ]
+    },
+    "summary": {
+      "cash_minor": 15000000,
+      "reserved_minor": 0,
+      "spendable_minor": 15000000,
+      "liabilities_minor": 0,
+      "net_assets_minor": 15000000
+    },
+    "mode": "fallback_demo",
+    "simulation": true
+  }
+}

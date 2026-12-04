@@ -1,0 +1,2466 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FinFlow simulated finance API",
+    "version": "1.0.0",
+    "description": "Design contract only. No deployed URL is asserted. JSON syntax is valid YAML. All financial amounts are TWD minor units."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Planned controlled local demo only; server not implemented"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/dashboard": {
+      "get": {
+        "operationId": "get__dashboard",
+        "summary": "完整快照與衍生合計",
+        "description": "FR-OF-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/DashboardResponse"
+                },
+                "example": {
+                  "state": {
+                    "schema_version": "1.0.0",
+                    "demo_epoch": "demo-001",
+                    "state_version": 0,
+                    "as_of": "2026-12-04T06:00:00Z",
+                    "currency": "TWD",
+                    "user": {
+                      "user_id": "demo-user",
+                      "display_name": "Demo User",
+                      "is_mock": true,
+                      "currency": "TWD"
+                    },
+                    "banks": [
+                      {
+                        "bank_id": "mock-bank-a",
+                        "name": "Mock Bank A",
+                        "provider": "mock",
+                        "source_url": null
+                      },
+                      {
+                        "bank_id": "mock-bank-b",
+                        "name": "Mock Bank B",
+                        "provider": "mock",
+                        "source_url": null
+                      },
+                      {
+                        "bank_id": "mock-bank-c",
+                        "name": "Mock Bank C",
+                        "provider": "mock",
+                        "source_url": null
+                      }
+                    ],
+                    "accounts": [
+                      {
+                        "account_id": "account-a",
+                        "bank_id": "mock-bank-a",
+                        "name": "Mock Account A",
+                        "currency": "TWD",
+                        "balance_minor": 5000000,
+                        "available_balance_minor": 5000000,
+                        "minimum_balance_minor": 2000000,
+                        "free_transfers_remaining": 1,
+                        "transfer_fee_minor": 1500
+                      },
+                      {
+                        "account_id": "account-b",
+                        "bank_id": "mock-bank-b",
+                        "name": "Mock Account B",
+                        "currency": "TWD",
+                        "balance_minor": 8000000,
+                        "available_balance_minor": 8000000,
+                        "minimum_balance_minor": 0,
+                        "free_transfers_remaining": 0,
+                        "transfer_fee_minor": 1500
+                      },
+                      {
+                        "account_id": "account-c",
+                        "bank_id": "mock-bank-c",
+                        "name": "Mock Account C",
+                        "currency": "TWD",
+                        "balance_minor": 2000000,
+                        "available_balance_minor": 2000000,
+                        "minimum_balance_minor": 0,
+                        "free_transfers_remaining": 0,
+                        "transfer_fee_minor": 1500
+                      }
+                    ],
+                    "virtual_accounts": [
+                      {
+                        "virtual_account_id": "virtual-a",
+                        "name": "生活",
+                        "purpose": "living",
+                        "budget_minor": 3000000,
+                        "spent_minor": 0,
+                        "protected": true
+                      },
+                      {
+                        "virtual_account_id": "virtual-b",
+                        "name": "儲蓄",
+                        "purpose": "savings",
+                        "budget_minor": 10000000,
+                        "spent_minor": 0,
+                        "protected": true
+                      },
+                      {
+                        "virtual_account_id": "virtual-c",
+                        "name": "自由支出",
+                        "purpose": "discretionary",
+                        "budget_minor": 2000000,
+                        "spent_minor": 0,
+                        "protected": false
+                      }
+                    ],
+                    "allocations": [
+                      {
+                        "account_id": "account-a",
+                        "virtual_account_id": "virtual-a",
+                        "allocated_minor": 3000000,
+                        "reserved_minor": 0
+                      },
+                      {
+                        "account_id": "account-a",
+                        "virtual_account_id": "virtual-b",
+                        "allocated_minor": 2000000,
+                        "reserved_minor": 0
+                      },
+                      {
+                        "account_id": "account-b",
+                        "virtual_account_id": "virtual-b",
+                        "allocated_minor": 8000000,
+                        "reserved_minor": 0
+                      },
+                      {
+                        "account_id": "account-c",
+                        "virtual_account_id": "virtual-c",
+                        "allocated_minor": 2000000,
+                        "reserved_minor": 0
+                      }
+                    ],
+                    "credit_cards": [
+                      {
+                        "card_id": "card-a",
+                        "bank_id": "mock-bank-a",
+                        "name": "Mock Card A",
+                        "credit_limit_minor": 10000000,
+                        "outstanding_minor": 0,
+                        "cashback_used_minor": 0
+                      },
+                      {
+                        "card_id": "card-b",
+                        "bank_id": "mock-bank-b",
+                        "name": "Mock Card B",
+                        "credit_limit_minor": 10000000,
+                        "outstanding_minor": 0,
+                        "cashback_used_minor": 9000
+                      }
+                    ],
+                    "transactions": [],
+                    "benefits": [
+                      {
+                        "benefit_id": "deposit-a",
+                        "kind": "deposit_rate",
+                        "bank_id": "mock-bank-a",
+                        "account_id": "account-a",
+                        "card_id": null,
+                        "preferred_rate_bps": 100,
+                        "preferred_cap_minor": 100000000,
+                        "standard_rate_bps": 100,
+                        "cashback_rate_bps": 0,
+                        "cashback_cap_minor": 0,
+                        "categories": [],
+                        "channels": [],
+                        "eligible": true,
+                        "registration_required": false,
+                        "registered": false,
+                        "valid_from": "2026-12-01T00:00:00Z",
+                        "valid_until": "2027-12-31T23:59:59Z",
+                        "source_type": "mock",
+                        "source_url": null,
+                        "retrieved_at": "2026-12-04T06:00:00Z",
+                        "conditions": [
+                          "完全虛構優惠；僅供展示",
+                          "利率於試算期間固定"
+                        ]
+                      },
+                      {
+                        "benefit_id": "deposit-b",
+                        "kind": "deposit_rate",
+                        "bank_id": "mock-bank-b",
+                        "account_id": "account-b",
+                        "card_id": null,
+                        "preferred_rate_bps": 200,
+                        "preferred_cap_minor": 10000000,
+                        "standard_rate_bps": 50,
+                        "cashback_rate_bps": 0,
+                        "cashback_cap_minor": 0,
+                        "categories": [],
+                        "channels": [],
+                        "eligible": true,
+                        "registration_required": false,
+                        "registered": false,
+                        "valid_from": "2026-12-01T00:00:00Z",
+                        "valid_until": "2027-12-31T23:59:59Z",
+                        "source_type": "mock",
+                        "source_url": null,
+                        "retrieved_at": "2026-12-04T06:00:00Z",
+                        "conditions": [
+                          "完全虛構優惠；僅供展示",
+                          "利率於試算期間固定"
+                        ]
+                      },
+                      {
+                        "benefit_id": "deposit-c",
+                        "kind": "deposit_rate",
+                        "bank_id": "mock-bank-c",
+                        "account_id": "account-c",
+                        "card_id": null,
+                        "preferred_rate_bps": 300,
+                        "preferred_cap_minor": 5000000,
+                        "standard_rate_bps": 50,
+                        "cashback_rate_bps": 0,
+                        "cashback_cap_minor": 0,
+                        "categories": [],
+                        "channels": [],
+                        "eligible": true,
+                        "registration_required": false,
+                        "registered": false,
+                        "valid_from": "2026-12-01T00:00:00Z",
+                        "valid_until": "2027-12-31T23:59:59Z",
+                        "source_type": "mock",
+                        "source_url": null,
+                        "retrieved_at": "2026-12-04T06:00:00Z",
+                        "conditions": [
+                          "完全虛構優惠；僅供展示",
+                          "利率於試算期間固定"
+                        ]
+                      },
+                      {
+                        "benefit_id": "cashback-a",
+                        "kind": "cashback",
+                        "bank_id": "mock-bank-a",
+                        "account_id": null,
+                        "card_id": "card-a",
+                        "preferred_rate_bps": 0,
+                        "preferred_cap_minor": 0,
+                        "standard_rate_bps": 0,
+                        "cashback_rate_bps": 200,
+                        "cashback_cap_minor": 100000,
+                        "categories": [
+                          "electronics"
+                        ],
+                        "channels": [
+                          "online",
+                          "offline"
+                        ],
+                        "eligible": true,
+                        "registration_required": false,
+                        "registered": false,
+                        "valid_from": "2026-12-01T00:00:00Z",
+                        "valid_until": "2027-12-31T23:59:59Z",
+                        "source_type": "mock",
+                        "source_url": null,
+                        "retrieved_at": "2026-12-04T06:00:00Z",
+                        "conditions": [
+                          "完全虛構優惠；僅供展示",
+                          "利率於試算期間固定"
+                        ]
+                      },
+                      {
+                        "benefit_id": "cashback-b",
+                        "kind": "cashback",
+                        "bank_id": "mock-bank-b",
+                        "account_id": null,
+                        "card_id": "card-b",
+                        "preferred_rate_bps": 0,
+                        "preferred_cap_minor": 0,
+                        "standard_rate_bps": 0,
+                        "cashback_rate_bps": 500,
+                        "cashback_cap_minor": 10000,
+                        "categories": [
+                          "electronics"
+                        ],
+                        "channels": [
+                          "online",
+                          "offline"
+                        ],
+                        "eligible": true,
+                        "registration_required": false,
+                        "registered": false,
+                        "valid_from": "2026-12-01T00:00:00Z",
+                        "valid_until": "2027-12-31T23:59:59Z",
+                        "source_type": "mock",
+                        "source_url": null,
+                        "retrieved_at": "2026-12-04T06:00:00Z",
+                        "conditions": [
+                          "完全虛構優惠；僅供展示",
+                          "利率於試算期間固定"
+                        ]
+                      }
+                    ],
+                    "goals": [
+                      {
+                        "goal_id": "goal-living",
+                        "virtual_account_id": "virtual-a",
+                        "name": "保留生活流動資金",
+                        "target_minor": 3000000,
+                        "due_at": null,
+                        "minimum_liquid_minor": 2000000
+                      }
+                    ]
+                  },
+                  "summary": {
+                    "cash_minor": 15000000,
+                    "reserved_minor": 0,
+                    "spendable_minor": 15000000,
+                    "liabilities_minor": 0,
+                    "net_assets_minor": 15000000
+                  },
+                  "mode": "fallback_demo",
+                  "simulation": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts": {
+      "get": {
+        "operationId": "get__accounts",
+        "summary": "實體帳戶",
+        "description": "FR-OF-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/AccountsResponse"
+                },
+                "example": {
+                  "accounts": [
+                    {
+                      "account_id": "account-a",
+                      "bank_id": "mock-bank-a",
+                      "name": "Mock Account A",
+                      "currency": "TWD",
+                      "balance_minor": 5000000,
+                      "available_balance_minor": 5000000,
+                      "minimum_balance_minor": 2000000,
+                      "free_transfers_remaining": 1,
+                      "transfer_fee_minor": 1500
+                    },
+                    {
+                      "account_id": "account-b",
+                      "bank_id": "mock-bank-b",
+                      "name": "Mock Account B",
+                      "currency": "TWD",
+                      "balance_minor": 8000000,
+                      "available_balance_minor": 8000000,
+                      "minimum_balance_minor": 0,
+                      "free_transfers_remaining": 0,
+                      "transfer_fee_minor": 1500
+                    },
+                    {
+                      "account_id": "account-c",
+                      "bank_id": "mock-bank-c",
+                      "name": "Mock Account C",
+                      "currency": "TWD",
+                      "balance_minor": 2000000,
+                      "available_balance_minor": 2000000,
+                      "minimum_balance_minor": 0,
+                      "free_transfers_remaining": 0,
+                      "transfer_fee_minor": 1500
+                    }
+                  ],
+                  "state_version": 0,
+                  "demo_epoch": "demo-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/virtual-accounts": {
+      "get": {
+        "operationId": "get__virtual_accounts",
+        "summary": "虛擬用途與分配矩陣",
+        "description": "FR-VA-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/VirtualAccountsResponse"
+                },
+                "example": {
+                  "virtual_accounts": [
+                    {
+                      "virtual_account_id": "virtual-a",
+                      "name": "生活",
+                      "purpose": "living",
+                      "budget_minor": 3000000,
+                      "spent_minor": 0,
+                      "protected": true
+                    },
+                    {
+                      "virtual_account_id": "virtual-b",
+                      "name": "儲蓄",
+                      "purpose": "savings",
+                      "budget_minor": 10000000,
+                      "spent_minor": 0,
+                      "protected": true
+                    },
+                    {
+                      "virtual_account_id": "virtual-c",
+                      "name": "自由支出",
+                      "purpose": "discretionary",
+                      "budget_minor": 2000000,
+                      "spent_minor": 0,
+                      "protected": false
+                    }
+                  ],
+                  "allocations": [
+                    {
+                      "account_id": "account-a",
+                      "virtual_account_id": "virtual-a",
+                      "allocated_minor": 3000000,
+                      "reserved_minor": 0
+                    },
+                    {
+                      "account_id": "account-a",
+                      "virtual_account_id": "virtual-b",
+                      "allocated_minor": 2000000,
+                      "reserved_minor": 0
+                    },
+                    {
+                      "account_id": "account-b",
+                      "virtual_account_id": "virtual-b",
+                      "allocated_minor": 8000000,
+                      "reserved_minor": 0
+                    },
+                    {
+                      "account_id": "account-c",
+                      "virtual_account_id": "virtual-c",
+                      "allocated_minor": 2000000,
+                      "reserved_minor": 0
+                    }
+                  ],
+                  "state_version": 0,
+                  "demo_epoch": "demo-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions": {
+      "get": {
+        "operationId": "get__transactions",
+        "summary": "最近至多 50 筆交易，依時間與 ID 排序",
+        "description": "FR-ACC-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/TransactionsResponse"
+                },
+                "example": {
+                  "transactions": [],
+                  "state_version": 0,
+                  "demo_epoch": "demo-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/benefits": {
+      "get": {
+        "operationId": "get__benefits",
+        "summary": "虛構優惠條件",
+        "description": "FR-BEN-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/BenefitsResponse"
+                },
+                "example": {
+                  "benefits": [
+                    {
+                      "benefit_id": "deposit-a",
+                      "kind": "deposit_rate",
+                      "bank_id": "mock-bank-a",
+                      "account_id": "account-a",
+                      "card_id": null,
+                      "preferred_rate_bps": 100,
+                      "preferred_cap_minor": 100000000,
+                      "standard_rate_bps": 100,
+                      "cashback_rate_bps": 0,
+                      "cashback_cap_minor": 0,
+                      "categories": [],
+                      "channels": [],
+                      "eligible": true,
+                      "registration_required": false,
+                      "registered": false,
+                      "valid_from": "2026-12-01T00:00:00Z",
+                      "valid_until": "2027-12-31T23:59:59Z",
+                      "source_type": "mock",
+                      "source_url": null,
+                      "retrieved_at": "2026-12-04T06:00:00Z",
+                      "conditions": [
+                        "完全虛構優惠；僅供展示",
+                        "利率於試算期間固定"
+                      ]
+                    },
+                    {
+                      "benefit_id": "deposit-b",
+                      "kind": "deposit_rate",
+                      "bank_id": "mock-bank-b",
+                      "account_id": "account-b",
+                      "card_id": null,
+                      "preferred_rate_bps": 200,
+                      "preferred_cap_minor": 10000000,
+                      "standard_rate_bps": 50,
+                      "cashback_rate_bps": 0,
+                      "cashback_cap_minor": 0,
+                      "categories": [],
+                      "channels": [],
+                      "eligible": true,
+                      "registration_required": false,
+                      "registered": false,
+                      "valid_from": "2026-12-01T00:00:00Z",
+                      "valid_until": "2027-12-31T23:59:59Z",
+                      "source_type": "mock",
+                      "source_url": null,
+                      "retrieved_at": "2026-12-04T06:00:00Z",
+                      "conditions": [
+                        "完全虛構優惠；僅供展示",
+                        "利率於試算期間固定"
+                      ]
+                    },
+                    {
+                      "benefit_id": "deposit-c",
+                      "kind": "deposit_rate",
+                      "bank_id": "mock-bank-c",
+                      "account_id": "account-c",
+                      "card_id": null,
+                      "preferred_rate_bps": 300,
+                      "preferred_cap_minor": 5000000,
+                      "standard_rate_bps": 50,
+                      "cashback_rate_bps": 0,
+                      "cashback_cap_minor": 0,
+                      "categories": [],
+                      "channels": [],
+                      "eligible": true,
+                      "registration_required": false,
+                      "registered": false,
+                      "valid_from": "2026-12-01T00:00:00Z",
+                      "valid_until": "2027-12-31T23:59:59Z",
+                      "source_type": "mock",
+                      "source_url": null,
+                      "retrieved_at": "2026-12-04T06:00:00Z",
+                      "conditions": [
+                        "完全虛構優惠；僅供展示",
+                        "利率於試算期間固定"
+                      ]
+                    },
+                    {
+                      "benefit_id": "cashback-a",
+                      "kind": "cashback",
+                      "bank_id": "mock-bank-a",
+                      "account_id": null,
+                      "card_id": "card-a",
+                      "preferred_rate_bps": 0,
+                      "preferred_cap_minor": 0,
+                      "standard_rate_bps": 0,
+                      "cashback_rate_bps": 200,
+                      "cashback_cap_minor": 100000,
+                      "categories": [
+                        "electronics"
+                      ],
+                      "channels": [
+                        "online",
+                        "offline"
+                      ],
+                      "eligible": true,
+                      "registration_required": false,
+                      "registered": false,
+                      "valid_from": "2026-12-01T00:00:00Z",
+                      "valid_until": "2027-12-31T23:59:59Z",
+                      "source_type": "mock",
+                      "source_url": null,
+                      "retrieved_at": "2026-12-04T06:00:00Z",
+                      "conditions": [
+                        "完全虛構優惠；僅供展示",
+                        "利率於試算期間固定"
+                      ]
+                    },
+                    {
+                      "benefit_id": "cashback-b",
+                      "kind": "cashback",
+                      "bank_id": "mock-bank-b",
+                      "account_id": null,
+                      "card_id": "card-b",
+                      "preferred_rate_bps": 0,
+                      "preferred_cap_minor": 0,
+                      "standard_rate_bps": 0,
+                      "cashback_rate_bps": 500,
+                      "cashback_cap_minor": 10000,
+                      "categories": [
+                        "electronics"
+                      ],
+                      "channels": [
+                        "online",
+                        "offline"
+                      ],
+                      "eligible": true,
+                      "registration_required": false,
+                      "registered": false,
+                      "valid_from": "2026-12-01T00:00:00Z",
+                      "valid_until": "2027-12-31T23:59:59Z",
+                      "source_type": "mock",
+                      "source_url": null,
+                      "retrieved_at": "2026-12-04T06:00:00Z",
+                      "conditions": [
+                        "完全虛構優惠；僅供展示",
+                        "利率於試算期間固定"
+                      ]
+                    }
+                  ],
+                  "state_version": 0,
+                  "demo_epoch": "demo-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/chat": {
+      "post": {
+        "operationId": "post__agent_chat",
+        "summary": "讀取工具與建立待確認方案；不變更資金",
+        "description": "FR-AGENT-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ChatResponse"
+                },
+                "example": {
+                  "reply": "建議將 A 的 NT$30,000 移到 C，請先檢視方案再確認。",
+                  "mode": "fallback_demo",
+                  "plan": {
+                    "plan_id": "plan-deposit-001",
+                    "user_id": "demo-user",
+                    "demo_epoch": "demo-001",
+                    "base_state_version": 0,
+                    "plan_type": "deposit_optimization",
+                    "user_intent": "提高利息，保留兩萬元生活流動資金",
+                    "actions": [
+                      {
+                        "action_id": "action-001",
+                        "type": "bank_transfer",
+                        "amount_minor": 3000000,
+                        "source_account_id": "account-a",
+                        "destination_account_id": "account-c",
+                        "fee_minor": 0,
+                        "fee_virtual_account_id": null,
+                        "uses_free_transfer": true,
+                        "purpose_moves": [
+                          {
+                            "virtual_account_id": "virtual-a",
+                            "amount_minor": 1000000
+                          },
+                          {
+                            "virtual_account_id": "virtual-b",
+                            "amount_minor": 2000000
+                          }
+                        ]
+                      }
+                    ],
+                    "expected_benefits": {
+                      "horizon_days": 365,
+                      "interest_before_minor": 270000,
+                      "interest_after_minor": 330000,
+                      "transfer_cost_minor": 0,
+                      "net_benefit_minor": 60000,
+                      "cashback_minor": 0,
+                      "assumptions": [
+                        "所有金額為 TWD minor units",
+                        "365 天單利；固定虛構利率；不計稅與複利",
+                        "生活用途合計不減少；account-a 保留 NT$20,000"
+                      ]
+                    },
+                    "constraints": {
+                      "minimum_living_minor": 2000000,
+                      "protected_virtual_accounts": [
+                        "virtual-a",
+                        "virtual-b"
+                      ],
+                      "max_transfer_cost_minor": 0
+                    },
+                    "reasoning": [
+                      "C 優惠額度尚餘 NT$30,000，年利率 3% 高於 A 的 1%",
+                      "使用 A 一次免費轉帳；保留各虛擬用途總額"
+                    ],
+                    "required_confirmations": [
+                      "此為模擬跨行轉帳，確認後更新 Demo 狀態"
+                    ],
+                    "risk_assessment": null,
+                    "created_at": "2026-12-04T06:00:00Z",
+                    "expires_at": "2026-12-04T06:10:00Z",
+                    "status": "pending_confirmation",
+                    "execution": null
+                  },
+                  "tool_trace": [
+                    {
+                      "name": "get_accounts",
+                      "status": "success"
+                    },
+                    {
+                      "name": "optimize_deposits",
+                      "status": "success"
+                    },
+                    {
+                      "name": "create_financial_plan",
+                      "status": "success"
+                    }
+                  ],
+                  "state_version": 0,
+                  "demo_epoch": "demo-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or rejected execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "STALE_STATE",
+                    "message": "Conflict or rejected execution",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "Rate limit or busy",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/finflow.schema.json#/$defs/ChatRequest"
+              },
+              "example": {
+                "message": "提高利息，保留兩萬元生活流動資金",
+                "client_request_id": "chat-deposit-001",
+                "expected_state_version": 0,
+                "demo_epoch": "demo-001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{plan_id}": {
+      "get": {
+        "operationId": "get__plans_plan_id",
+        "summary": "讀取使用者所屬方案",
+        "description": "FR-PLAN-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/FinancialPlan"
+                },
+                "example": {
+                  "plan_id": "plan-deposit-001",
+                  "user_id": "demo-user",
+                  "demo_epoch": "demo-001",
+                  "base_state_version": 0,
+                  "plan_type": "deposit_optimization",
+                  "user_intent": "提高利息，保留兩萬元生活流動資金",
+                  "actions": [
+                    {
+                      "action_id": "action-001",
+                      "type": "bank_transfer",
+                      "amount_minor": 3000000,
+                      "source_account_id": "account-a",
+                      "destination_account_id": "account-c",
+                      "fee_minor": 0,
+                      "fee_virtual_account_id": null,
+                      "uses_free_transfer": true,
+                      "purpose_moves": [
+                        {
+                          "virtual_account_id": "virtual-a",
+                          "amount_minor": 1000000
+                        },
+                        {
+                          "virtual_account_id": "virtual-b",
+                          "amount_minor": 2000000
+                        }
+                      ]
+                    }
+                  ],
+                  "expected_benefits": {
+                    "horizon_days": 365,
+                    "interest_before_minor": 270000,
+                    "interest_after_minor": 330000,
+                    "transfer_cost_minor": 0,
+                    "net_benefit_minor": 60000,
+                    "cashback_minor": 0,
+                    "assumptions": [
+                      "所有金額為 TWD minor units",
+                      "365 天單利；固定虛構利率；不計稅與複利",
+                      "生活用途合計不減少；account-a 保留 NT$20,000"
+                    ]
+                  },
+                  "constraints": {
+                    "minimum_living_minor": 2000000,
+                    "protected_virtual_accounts": [
+                      "virtual-a",
+                      "virtual-b"
+                    ],
+                    "max_transfer_cost_minor": 0
+                  },
+                  "reasoning": [
+                    "C 優惠額度尚餘 NT$30,000，年利率 3% 高於 A 的 1%",
+                    "使用 A 一次免費轉帳；保留各虛擬用途總額"
+                  ],
+                  "required_confirmations": [
+                    "此為模擬跨行轉帳，確認後更新 Demo 狀態"
+                  ],
+                  "risk_assessment": null,
+                  "created_at": "2026-12-04T06:00:00Z",
+                  "expires_at": "2026-12-04T06:10:00Z",
+                  "status": "pending_confirmation",
+                  "execution": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "PLAN_NOT_FOUND",
+                    "message": "Plan not found",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            }
+          }
+        ]
+      }
+    },
+    "/plans/{plan_id}/confirm": {
+      "post": {
+        "operationId": "post__plans_plan_id_confirm",
+        "summary": "唯一可執行資金異動的 P0 端點",
+        "description": "FR-EXEC-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ConfirmResponse"
+                },
+                "example": {
+                  "plan": {
+                    "plan_id": "plan-deposit-001",
+                    "user_id": "demo-user",
+                    "demo_epoch": "demo-001",
+                    "base_state_version": 0,
+                    "plan_type": "deposit_optimization",
+                    "user_intent": "提高利息，保留兩萬元生活流動資金",
+                    "actions": [
+                      {
+                        "action_id": "action-001",
+                        "type": "bank_transfer",
+                        "amount_minor": 3000000,
+                        "source_account_id": "account-a",
+                        "destination_account_id": "account-c",
+                        "fee_minor": 0,
+                        "fee_virtual_account_id": null,
+                        "uses_free_transfer": true,
+                        "purpose_moves": [
+                          {
+                            "virtual_account_id": "virtual-a",
+                            "amount_minor": 1000000
+                          },
+                          {
+                            "virtual_account_id": "virtual-b",
+                            "amount_minor": 2000000
+                          }
+                        ]
+                      }
+                    ],
+                    "expected_benefits": {
+                      "horizon_days": 365,
+                      "interest_before_minor": 270000,
+                      "interest_after_minor": 330000,
+                      "transfer_cost_minor": 0,
+                      "net_benefit_minor": 60000,
+                      "cashback_minor": 0,
+                      "assumptions": [
+                        "所有金額為 TWD minor units",
+                        "365 天單利；固定虛構利率；不計稅與複利",
+                        "生活用途合計不減少；account-a 保留 NT$20,000"
+                      ]
+                    },
+                    "constraints": {
+                      "minimum_living_minor": 2000000,
+                      "protected_virtual_accounts": [
+                        "virtual-a",
+                        "virtual-b"
+                      ],
+                      "max_transfer_cost_minor": 0
+                    },
+                    "reasoning": [
+                      "C 優惠額度尚餘 NT$30,000，年利率 3% 高於 A 的 1%",
+                      "使用 A 一次免費轉帳；保留各虛擬用途總額"
+                    ],
+                    "required_confirmations": [
+                      "此為模擬跨行轉帳，確認後更新 Demo 狀態"
+                    ],
+                    "risk_assessment": null,
+                    "created_at": "2026-12-04T06:00:00Z",
+                    "expires_at": "2026-12-04T06:10:00Z",
+                    "status": "executed",
+                    "execution": {
+                      "receipt_id": "receipt-001",
+                      "plan_id": "plan-deposit-001",
+                      "idempotency_key": "demo-confirm-001",
+                      "demo_epoch": "demo-001",
+                      "state_version": 1,
+                      "transaction_ids": [
+                        "tx-transfer-001"
+                      ],
+                      "executed_at": "2026-12-04T06:01:00Z"
+                    }
+                  },
+                  "receipt": {
+                    "receipt_id": "receipt-001",
+                    "plan_id": "plan-deposit-001",
+                    "idempotency_key": "demo-confirm-001",
+                    "demo_epoch": "demo-001",
+                    "state_version": 1,
+                    "transaction_ids": [
+                      "tx-transfer-001"
+                    ],
+                    "executed_at": "2026-12-04T06:01:00Z"
+                  },
+                  "dashboard": {
+                    "state": {
+                      "schema_version": "1.0.0",
+                      "demo_epoch": "demo-001",
+                      "state_version": 1,
+                      "as_of": "2026-12-04T06:01:00Z",
+                      "currency": "TWD",
+                      "user": {
+                        "user_id": "demo-user",
+                        "display_name": "Demo User",
+                        "is_mock": true,
+                        "currency": "TWD"
+                      },
+                      "banks": [
+                        {
+                          "bank_id": "mock-bank-a",
+                          "name": "Mock Bank A",
+                          "provider": "mock",
+                          "source_url": null
+                        },
+                        {
+                          "bank_id": "mock-bank-b",
+                          "name": "Mock Bank B",
+                          "provider": "mock",
+                          "source_url": null
+                        },
+                        {
+                          "bank_id": "mock-bank-c",
+                          "name": "Mock Bank C",
+                          "provider": "mock",
+                          "source_url": null
+                        }
+                      ],
+                      "accounts": [
+                        {
+                          "account_id": "account-a",
+                          "bank_id": "mock-bank-a",
+                          "name": "Mock Account A",
+                          "currency": "TWD",
+                          "balance_minor": 2000000,
+                          "available_balance_minor": 2000000,
+                          "minimum_balance_minor": 2000000,
+                          "free_transfers_remaining": 0,
+                          "transfer_fee_minor": 1500
+                        },
+                        {
+                          "account_id": "account-b",
+                          "bank_id": "mock-bank-b",
+                          "name": "Mock Account B",
+                          "currency": "TWD",
+                          "balance_minor": 8000000,
+                          "available_balance_minor": 8000000,
+                          "minimum_balance_minor": 0,
+                          "free_transfers_remaining": 0,
+                          "transfer_fee_minor": 1500
+                        },
+                        {
+                          "account_id": "account-c",
+                          "bank_id": "mock-bank-c",
+                          "name": "Mock Account C",
+                          "currency": "TWD",
+                          "balance_minor": 5000000,
+                          "available_balance_minor": 5000000,
+                          "minimum_balance_minor": 0,
+                          "free_transfers_remaining": 0,
+                          "transfer_fee_minor": 1500
+                        }
+                      ],
+                      "virtual_accounts": [
+                        {
+                          "virtual_account_id": "virtual-a",
+                          "name": "生活",
+                          "purpose": "living",
+                          "budget_minor": 3000000,
+                          "spent_minor": 0,
+                          "protected": true
+                        },
+                        {
+                          "virtual_account_id": "virtual-b",
+                          "name": "儲蓄",
+                          "purpose": "savings",
+                          "budget_minor": 10000000,
+                          "spent_minor": 0,
+                          "protected": true
+                        },
+                        {
+                          "virtual_account_id": "virtual-c",
+                          "name": "自由支出",
+                          "purpose": "discretionary",
+                          "budget_minor": 2000000,
+                          "spent_minor": 0,
+                          "protected": false
+                        }
+                      ],
+                      "allocations": [
+                        {
+                          "account_id": "account-a",
+                          "virtual_account_id": "virtual-a",
+                          "allocated_minor": 2000000,
+                          "reserved_minor": 0
+                        },
+                        {
+                          "account_id": "account-b",
+                          "virtual_account_id": "virtual-b",
+                          "allocated_minor": 8000000,
+                          "reserved_minor": 0
+                        },
+                        {
+                          "account_id": "account-c",
+                          "virtual_account_id": "virtual-a",
+                          "allocated_minor": 1000000,
+                          "reserved_minor": 0
+                        },
+                        {
+                          "account_id": "account-c",
+                          "virtual_account_id": "virtual-b",
+                          "allocated_minor": 2000000,
+                          "reserved_minor": 0
+                        },
+                        {
+                          "account_id": "account-c",
+                          "virtual_account_id": "virtual-c",
+                          "allocated_minor": 2000000,
+                          "reserved_minor": 0
+                        }
+                      ],
+                      "credit_cards": [
+                        {
+                          "card_id": "card-a",
+                          "bank_id": "mock-bank-a",
+                          "name": "Mock Card A",
+                          "credit_limit_minor": 10000000,
+                          "outstanding_minor": 0,
+                          "cashback_used_minor": 0
+                        },
+                        {
+                          "card_id": "card-b",
+                          "bank_id": "mock-bank-b",
+                          "name": "Mock Card B",
+                          "credit_limit_minor": 10000000,
+                          "outstanding_minor": 0,
+                          "cashback_used_minor": 9000
+                        }
+                      ],
+                      "transactions": [
+                        {
+                          "transaction_id": "tx-transfer-001",
+                          "plan_id": "plan-deposit-001",
+                          "action_id": "action-001",
+                          "kind": "bank_transfer",
+                          "amount_minor": 3000000,
+                          "expense_minor": 0,
+                          "currency": "TWD",
+                          "source_account_id": "account-a",
+                          "destination_account_id": "account-c",
+                          "virtual_account_id": null,
+                          "card_id": null,
+                          "estimated_cashback_minor": 0,
+                          "created_at": "2026-12-04T06:01:00Z",
+                          "is_mock": true
+                        }
+                      ],
+                      "benefits": [
+                        {
+                          "benefit_id": "deposit-a",
+                          "kind": "deposit_rate",
+                          "bank_id": "mock-bank-a",
+                          "account_id": "account-a",
+                          "card_id": null,
+                          "preferred_rate_bps": 100,
+                          "preferred_cap_minor": 100000000,
+                          "standard_rate_bps": 100,
+                          "cashback_rate_bps": 0,
+                          "cashback_cap_minor": 0,
+                          "categories": [],
+                          "channels": [],
+                          "eligible": true,
+                          "registration_required": false,
+                          "registered": false,
+                          "valid_from": "2026-12-01T00:00:00Z",
+                          "valid_until": "2027-12-31T23:59:59Z",
+                          "source_type": "mock",
+                          "source_url": null,
+                          "retrieved_at": "2026-12-04T06:00:00Z",
+                          "conditions": [
+                            "完全虛構優惠；僅供展示",
+                            "利率於試算期間固定"
+                          ]
+                        },
+                        {
+                          "benefit_id": "deposit-b",
+                          "kind": "deposit_rate",
+                          "bank_id": "mock-bank-b",
+                          "account_id": "account-b",
+                          "card_id": null,
+                          "preferred_rate_bps": 200,
+                          "preferred_cap_minor": 10000000,
+                          "standard_rate_bps": 50,
+                          "cashback_rate_bps": 0,
+                          "cashback_cap_minor": 0,
+                          "categories": [],
+                          "channels": [],
+                          "eligible": true,
+                          "registration_required": false,
+                          "registered": false,
+                          "valid_from": "2026-12-01T00:00:00Z",
+                          "valid_until": "2027-12-31T23:59:59Z",
+                          "source_type": "mock",
+                          "source_url": null,
+                          "retrieved_at": "2026-12-04T06:00:00Z",
+                          "conditions": [
+                            "完全虛構優惠；僅供展示",
+                            "利率於試算期間固定"
+                          ]
+                        },
+                        {
+                          "benefit_id": "deposit-c",
+                          "kind": "deposit_rate",
+                          "bank_id": "mock-bank-c",
+                          "account_id": "account-c",
+                          "card_id": null,
+                          "preferred_rate_bps": 300,
+                          "preferred_cap_minor": 5000000,
+                          "standard_rate_bps": 50,
+                          "cashback_rate_bps": 0,
+                          "cashback_cap_minor": 0,
+                          "categories": [],
+                          "channels": [],
+                          "eligible": true,
+                          "registration_required": false,
+                          "registered": false,
+                          "valid_from": "2026-12-01T00:00:00Z",
+                          "valid_until": "2027-12-31T23:59:59Z",
+                          "source_type": "mock",
+                          "source_url": null,
+                          "retrieved_at": "2026-12-04T06:00:00Z",
+                          "conditions": [
+                            "完全虛構優惠；僅供展示",
+                            "利率於試算期間固定"
+                          ]
+                        },
+                        {
+                          "benefit_id": "cashback-a",
+                          "kind": "cashback",
+                          "bank_id": "mock-bank-a",
+                          "account_id": null,
+                          "card_id": "card-a",
+                          "preferred_rate_bps": 0,
+                          "preferred_cap_minor": 0,
+                          "standard_rate_bps": 0,
+                          "cashback_rate_bps": 200,
+                          "cashback_cap_minor": 100000,
+                          "categories": [
+                            "electronics"
+                          ],
+                          "channels": [
+                            "online",
+                            "offline"
+                          ],
+                          "eligible": true,
+                          "registration_required": false,
+                          "registered": false,
+                          "valid_from": "2026-12-01T00:00:00Z",
+                          "valid_until": "2027-12-31T23:59:59Z",
+                          "source_type": "mock",
+                          "source_url": null,
+                          "retrieved_at": "2026-12-04T06:00:00Z",
+                          "conditions": [
+                            "完全虛構優惠；僅供展示",
+                            "利率於試算期間固定"
+                          ]
+                        },
+                        {
+                          "benefit_id": "cashback-b",
+                          "kind": "cashback",
+                          "bank_id": "mock-bank-b",
+                          "account_id": null,
+                          "card_id": "card-b",
+                          "preferred_rate_bps": 0,
+                          "preferred_cap_minor": 0,
+                          "standard_rate_bps": 0,
+                          "cashback_rate_bps": 500,
+                          "cashback_cap_minor": 10000,
+                          "categories": [
+                            "electronics"
+                          ],
+                          "channels": [
+                            "online",
+                            "offline"
+                          ],
+                          "eligible": true,
+                          "registration_required": false,
+                          "registered": false,
+                          "valid_from": "2026-12-01T00:00:00Z",
+                          "valid_until": "2027-12-31T23:59:59Z",
+                          "source_type": "mock",
+                          "source_url": null,
+                          "retrieved_at": "2026-12-04T06:00:00Z",
+                          "conditions": [
+                            "完全虛構優惠；僅供展示",
+                            "利率於試算期間固定"
+                          ]
+                        }
+                      ],
+                      "goals": [
+                        {
+                          "goal_id": "goal-living",
+                          "virtual_account_id": "virtual-a",
+                          "name": "保留生活流動資金",
+                          "target_minor": 3000000,
+                          "due_at": null,
+                          "minimum_liquid_minor": 2000000
+                        }
+                      ]
+                    },
+                    "summary": {
+                      "cash_minor": 15000000,
+                      "reserved_minor": 0,
+                      "spendable_minor": 15000000,
+                      "liabilities_minor": 0,
+                      "net_assets_minor": 15000000
+                    },
+                    "mode": "fallback_demo",
+                    "simulation": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "PLAN_NOT_FOUND",
+                    "message": "Plan not found",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or rejected execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "STALE_STATE",
+                    "message": "Conflict or rejected execution",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Plan expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "PLAN_EXPIRED",
+                    "message": "Plan expired",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "Rate limit or busy",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 96,
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/finflow.schema.json#/$defs/ConfirmRequest"
+              },
+              "example": {
+                "approved": true,
+                "expected_state_version": 0,
+                "demo_epoch": "demo-001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{plan_id}/cancel": {
+      "post": {
+        "operationId": "post__plans_plan_id_cancel",
+        "summary": "取消待確認方案；不影響現金",
+        "description": "FR-PLAN-001; owner Member C; contract v1.0.0",
+        "responses": {
+          "200": {
+            "description": "Success; all actions are simulated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/FinancialPlan"
+                },
+                "example": {
+                  "plan_id": "plan-deposit-001",
+                  "user_id": "demo-user",
+                  "demo_epoch": "demo-001",
+                  "base_state_version": 0,
+                  "plan_type": "deposit_optimization",
+                  "user_intent": "提高利息，保留兩萬元生活流動資金",
+                  "actions": [
+                    {
+                      "action_id": "action-001",
+                      "type": "bank_transfer",
+                      "amount_minor": 3000000,
+                      "source_account_id": "account-a",
+                      "destination_account_id": "account-c",
+                      "fee_minor": 0,
+                      "fee_virtual_account_id": null,
+                      "uses_free_transfer": true,
+                      "purpose_moves": [
+                        {
+                          "virtual_account_id": "virtual-a",
+                          "amount_minor": 1000000
+                        },
+                        {
+                          "virtual_account_id": "virtual-b",
+                          "amount_minor": 2000000
+                        }
+                      ]
+                    }
+                  ],
+                  "expected_benefits": {
+                    "horizon_days": 365,
+                    "interest_before_minor": 270000,
+                    "interest_after_minor": 330000,
+                    "transfer_cost_minor": 0,
+                    "net_benefit_minor": 60000,
+                    "cashback_minor": 0,
+                    "assumptions": [
+                      "所有金額為 TWD minor units",
+                      "365 天單利；固定虛構利率；不計稅與複利",
+                      "生活用途合計不減少；account-a 保留 NT$20,000"
+                    ]
+                  },
+                  "constraints": {
+                    "minimum_living_minor": 2000000,
+                    "protected_virtual_accounts": [
+                      "virtual-a",
+                      "virtual-b"
+                    ],
+                    "max_transfer_cost_minor": 0
+                  },
+                  "reasoning": [
+                    "C 優惠額度尚餘 NT$30,000，年利率 3% 高於 A 的 1%",
+                    "使用 A 一次免費轉帳；保留各虛擬用途總額"
+                  ],
+                  "required_confirmations": [
+                    "此為模擬跨行轉帳，確認後更新 Demo 狀態"
+                  ],
+                  "risk_assessment": null,
+                  "created_at": "2026-12-04T06:00:00Z",
+                  "expires_at": "2026-12-04T06:10:00Z",
+                  "status": "cancelled",
+                  "execution": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Authentication required",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Forbidden",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "PLAN_NOT_FOUND",
+                    "message": "Plan not found",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or rejected execution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "STALE_STATE",
+                    "message": "Conflict or rejected execution",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Plan expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "PLAN_EXPIRED",
+                    "message": "Plan expired",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "Rate limit or busy",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Internal error",
+                    "request_id": "request-001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "schemas/finflow.schema.json#/$defs/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "Dependency unavailable",
+                    "request_id": "request-001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "schemas/finflow.schema.json#/$defs/CancelRequest"
+              },
+              "example": {
+                "reason": "先不調整"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Cloud release requires verified JWT authorizer. Loopback-only demo can explicitly disable authentication; never on public cloud."
+      }
+    }
+  }
+}

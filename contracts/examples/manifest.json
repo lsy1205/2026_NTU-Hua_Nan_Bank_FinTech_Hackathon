@@ -1,0 +1,20 @@
+{
+  "dashboard.json": "DashboardResponse",
+  "accounts.json": "AccountsResponse",
+  "virtual_accounts.json": "VirtualAccountsResponse",
+  "transactions.json": "TransactionsResponse",
+  "benefits.json": "BenefitsResponse",
+  "chat_request.json": "ChatRequest",
+  "chat.json": "ChatResponse",
+  "plan.json": "FinancialPlan",
+  "payment_plan.json": "FinancialPlan",
+  "confirm_request.json": "ConfirmRequest",
+  "confirm.json": "ConfirmResponse",
+  "cancel_request.json": "CancelRequest",
+  "cancel.json": "FinancialPlan",
+  "error.json": "ErrorResponse",
+  "payment_confirm.json": "ConfirmResponse",
+  "payment_dashboard.json": "DashboardResponse",
+  "budget.json": "BudgetResult",
+  "deposit_candidate.json": "CandidateResult"
+}

@@ -1,0 +1,1651 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finflow.invalid/contracts/finflow.schema.json",
+  "title": "FinFlow v1 shared contracts",
+  "$defs": {
+    "User": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "is_mock": {
+          "const": true
+        },
+        "currency": {
+          "const": "TWD"
+        }
+      },
+      "required": [
+        "user_id",
+        "display_name",
+        "is_mock",
+        "currency"
+      ],
+      "additionalProperties": false
+    },
+    "Bank": {
+      "type": "object",
+      "properties": {
+        "bank_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "const": "mock"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "bank_id",
+        "name",
+        "provider",
+        "source_url"
+      ],
+      "additionalProperties": false
+    },
+    "PhysicalAccount": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "bank_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "const": "TWD"
+        },
+        "balance_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "available_balance_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "minimum_balance_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "free_transfers_remaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transfer_fee_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "account_id",
+        "bank_id",
+        "name",
+        "currency",
+        "balance_minor",
+        "available_balance_minor",
+        "minimum_balance_minor",
+        "free_transfers_remaining",
+        "transfer_fee_minor"
+      ],
+      "additionalProperties": false
+    },
+    "VirtualAccount": {
+      "type": "object",
+      "properties": {
+        "virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "living",
+            "savings",
+            "discretionary"
+          ]
+        },
+        "budget_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "spent_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "protected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "virtual_account_id",
+        "name",
+        "purpose",
+        "budget_minor",
+        "spent_minor",
+        "protected"
+      ],
+      "additionalProperties": false
+    },
+    "AccountAllocation": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "allocated_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "reserved_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "account_id",
+        "virtual_account_id",
+        "allocated_minor",
+        "reserved_minor"
+      ],
+      "additionalProperties": false
+    },
+    "CreditCard": {
+      "type": "object",
+      "properties": {
+        "card_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "bank_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credit_limit_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "outstanding_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "cashback_used_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "card_id",
+        "bank_id",
+        "name",
+        "credit_limit_minor",
+        "outstanding_minor",
+        "cashback_used_minor"
+      ],
+      "additionalProperties": false
+    },
+    "Transaction": {
+      "type": "object",
+      "properties": {
+        "transaction_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "action_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "bank_transfer",
+            "card_purchase",
+            "card_payment",
+            "virtual_reallocation",
+            "transfer_fee"
+          ]
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "expense_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "currency": {
+          "const": "TWD"
+        },
+        "source_account_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination_account_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "virtual_account_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "card_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimated_cashback_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "is_mock": {
+          "const": true
+        }
+      },
+      "required": [
+        "transaction_id",
+        "plan_id",
+        "action_id",
+        "kind",
+        "amount_minor",
+        "expense_minor",
+        "currency",
+        "source_account_id",
+        "destination_account_id",
+        "virtual_account_id",
+        "card_id",
+        "estimated_cashback_minor",
+        "created_at",
+        "is_mock"
+      ],
+      "additionalProperties": false
+    },
+    "FinancialBenefit": {
+      "type": "object",
+      "properties": {
+        "benefit_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "deposit_rate",
+            "cashback",
+            "free_transfer"
+          ]
+        },
+        "bank_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "card_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preferred_rate_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "preferred_cap_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "standard_rate_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cashback_rate_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cashback_cap_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline"
+            ]
+          }
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "registration_required": {
+          "type": "boolean"
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_type": {
+          "const": "mock"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "benefit_id",
+        "kind",
+        "bank_id",
+        "account_id",
+        "card_id",
+        "preferred_rate_bps",
+        "preferred_cap_minor",
+        "standard_rate_bps",
+        "cashback_rate_bps",
+        "cashback_cap_minor",
+        "categories",
+        "channels",
+        "eligible",
+        "registration_required",
+        "registered",
+        "valid_from",
+        "valid_until",
+        "source_type",
+        "source_url",
+        "retrieved_at",
+        "conditions"
+      ],
+      "additionalProperties": false
+    },
+    "FinancialGoal": {
+      "type": "object",
+      "properties": {
+        "goal_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "due_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum_liquid_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "goal_id",
+        "virtual_account_id",
+        "name",
+        "target_minor",
+        "due_at",
+        "minimum_liquid_minor"
+      ],
+      "additionalProperties": false
+    },
+    "RiskAssessment": {
+      "type": "object",
+      "properties": {
+        "risk_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "mode": {
+          "const": "synthetic_demo"
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": [
+            "normal_confirmation",
+            "additional_questions",
+            "additional_verification",
+            "cooling_off",
+            "postpone"
+          ]
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fraud_probability": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "risk_id",
+        "mode",
+        "recommendation",
+        "signals",
+        "limitations",
+        "fraud_probability"
+      ],
+      "additionalProperties": false
+    },
+    "FinancialState": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "currency": {
+          "const": "TWD"
+        },
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "banks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Bank"
+          }
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PhysicalAccount"
+          }
+        },
+        "virtual_accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VirtualAccount"
+          }
+        },
+        "allocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AccountAllocation"
+          }
+        },
+        "credit_cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreditCard"
+          }
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transaction"
+          }
+        },
+        "benefits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialBenefit"
+          }
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialGoal"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "demo_epoch",
+        "state_version",
+        "as_of",
+        "currency",
+        "user",
+        "banks",
+        "accounts",
+        "virtual_accounts",
+        "allocations",
+        "credit_cards",
+        "transactions",
+        "benefits",
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "PurposeMove": {
+      "type": "object",
+      "properties": {
+        "virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "virtual_account_id",
+        "amount_minor"
+      ],
+      "additionalProperties": false
+    },
+    "PlanAction": {
+      "type": "object",
+      "properties": {
+        "action_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "bank_transfer",
+            "card_purchase",
+            "card_payment",
+            "virtual_reallocation"
+          ]
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "source_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "destination_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "destination_virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "card_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "fee_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "fee_virtual_account_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uses_free_transfer": {
+          "type": "boolean"
+        },
+        "purpose_moves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PurposeMove"
+          }
+        },
+        "estimated_cashback_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "benefit_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "online",
+            "offline"
+          ]
+        },
+        "merchant": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "action_id",
+        "type",
+        "amount_minor"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "bank_transfer"
+            }
+          },
+          "required": [
+            "source_account_id",
+            "destination_account_id",
+            "fee_minor",
+            "fee_virtual_account_id",
+            "uses_free_transfer",
+            "purpose_moves"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "card_purchase"
+            }
+          },
+          "required": [
+            "source_account_id",
+            "virtual_account_id",
+            "card_id",
+            "estimated_cashback_minor",
+            "benefit_id",
+            "category",
+            "channel",
+            "merchant"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "card_payment"
+            }
+          },
+          "required": [
+            "source_account_id",
+            "virtual_account_id",
+            "card_id"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "virtual_reallocation"
+            }
+          },
+          "required": [
+            "source_account_id",
+            "virtual_account_id",
+            "destination_virtual_account_id"
+          ]
+        }
+      ]
+    },
+    "BenefitEstimate": {
+      "type": "object",
+      "properties": {
+        "horizon_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "interest_before_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "interest_after_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "transfer_cost_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "net_benefit_minor": {
+          "type": "integer"
+        },
+        "cashback_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "horizon_days",
+        "interest_before_minor",
+        "interest_after_minor",
+        "transfer_cost_minor",
+        "net_benefit_minor",
+        "cashback_minor",
+        "assumptions"
+      ],
+      "additionalProperties": false
+    },
+    "PlanConstraints": {
+      "type": "object",
+      "properties": {
+        "minimum_living_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "protected_virtual_accounts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+          }
+        },
+        "max_transfer_cost_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "minimum_living_minor",
+        "protected_virtual_accounts",
+        "max_transfer_cost_minor"
+      ],
+      "additionalProperties": false
+    },
+    "FinancialPlan": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "user_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "base_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plan_type": {
+          "type": "string",
+          "enum": [
+            "deposit_optimization",
+            "payment_recommendation",
+            "transfer",
+            "card_payment",
+            "reallocation"
+          ]
+        },
+        "user_intent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/PlanAction"
+          }
+        },
+        "expected_benefits": {
+          "$ref": "#/$defs/BenefitEstimate"
+        },
+        "constraints": {
+          "$ref": "#/$defs/PlanConstraints"
+        },
+        "reasoning": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required_confirmations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "risk_assessment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "pending_confirmation",
+            "confirmed",
+            "executed",
+            "cancelled",
+            "failed",
+            "expired"
+          ]
+        },
+        "execution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecutionReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "plan_id",
+        "user_id",
+        "demo_epoch",
+        "base_state_version",
+        "plan_type",
+        "user_intent",
+        "actions",
+        "expected_benefits",
+        "constraints",
+        "reasoning",
+        "required_confirmations",
+        "risk_assessment",
+        "created_at",
+        "expires_at",
+        "status",
+        "execution"
+      ],
+      "additionalProperties": false
+    },
+    "ExecutionReceipt": {
+      "type": "object",
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transaction_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+          }
+        },
+        "executed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "receipt_id",
+        "plan_id",
+        "idempotency_key",
+        "demo_epoch",
+        "state_version",
+        "transaction_ids",
+        "executed_at"
+      ],
+      "additionalProperties": false
+    },
+    "FinancialSummary": {
+      "type": "object",
+      "properties": {
+        "cash_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "reserved_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "spendable_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "liabilities_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "net_assets_minor": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cash_minor",
+        "reserved_minor",
+        "spendable_minor",
+        "liabilities_minor",
+        "net_assets_minor"
+      ],
+      "additionalProperties": false
+    },
+    "DashboardResponse": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/FinancialState"
+        },
+        "summary": {
+          "$ref": "#/$defs/FinancialSummary"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "bedrock",
+            "fallback_demo"
+          ]
+        },
+        "simulation": {
+          "const": true
+        }
+      },
+      "required": [
+        "state",
+        "summary",
+        "mode",
+        "simulation"
+      ],
+      "additionalProperties": false
+    },
+    "AccountsResponse": {
+      "type": "object",
+      "properties": {
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PhysicalAccount"
+          }
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "accounts",
+        "state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "VirtualAccountsResponse": {
+      "type": "object",
+      "properties": {
+        "virtual_accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VirtualAccount"
+          }
+        },
+        "allocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AccountAllocation"
+          }
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "virtual_accounts",
+        "allocations",
+        "state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "TransactionsResponse": {
+      "type": "object",
+      "properties": {
+        "transactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transaction"
+          }
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "transactions",
+        "state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "BenefitsResponse": {
+      "type": "object",
+      "properties": {
+        "benefits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialBenefit"
+          }
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "benefits",
+        "state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "ChatRequest": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "client_request_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "expected_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "message",
+        "client_request_id",
+        "expected_state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "ChatResponse": {
+      "type": "object",
+      "properties": {
+        "reply": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "bedrock",
+            "fallback_demo"
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FinancialPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_trace": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "reply",
+        "mode",
+        "plan",
+        "tool_trace",
+        "state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "ConfirmRequest": {
+      "type": "object",
+      "properties": {
+        "approved": {
+          "const": true
+        },
+        "expected_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        }
+      },
+      "required": [
+        "approved",
+        "expected_state_version",
+        "demo_epoch"
+      ],
+      "additionalProperties": false
+    },
+    "CancelRequest": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ConfirmResponse": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/FinancialPlan"
+        },
+        "receipt": {
+          "$ref": "#/$defs/ExecutionReceipt"
+        },
+        "dashboard": {
+          "$ref": "#/$defs/DashboardResponse"
+        }
+      },
+      "required": [
+        "plan",
+        "receipt",
+        "dashboard"
+      ],
+      "additionalProperties": false
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "request_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "request_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetResult": {
+      "type": "object",
+      "properties": {
+        "virtual_account_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "allocated_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "reserved_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "spendable_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "budget_remaining_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        }
+      },
+      "required": [
+        "virtual_account_id",
+        "allocated_minor",
+        "reserved_minor",
+        "spendable_minor",
+        "budget_remaining_minor"
+      ],
+      "additionalProperties": false
+    },
+    "PaymentAlternative": {
+      "type": "object",
+      "properties": {
+        "card_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "estimated_cashback_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "TWD minor units; NT$1 = 100 minor units. Never use floats."
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "card_id",
+        "estimated_cashback_minor",
+        "eligible",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateResult": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "plan_type": {
+          "type": "string",
+          "enum": [
+            "deposit_optimization",
+            "payment_recommendation",
+            "transfer",
+            "card_payment",
+            "reallocation"
+          ]
+        },
+        "base_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "demo_epoch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_#.-]{0,95}$"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanAction"
+          }
+        },
+        "expected_benefits": {
+          "$ref": "#/$defs/BenefitEstimate"
+        },
+        "constraints": {
+          "$ref": "#/$defs/PlanConstraints"
+        },
+        "reasoning": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaymentAlternative"
+          }
+        }
+      },
+      "required": [
+        "candidate_id",
+        "plan_type",
+        "base_state_version",
+        "demo_epoch",
+        "actions",
+        "expected_benefits",
+        "constraints",
+        "reasoning",
+        "alternatives"
+      ],
+      "additionalProperties": false
+    },
+    "ApplyResult": {
+      "type": "object",
+      "properties": {
+        "new_state": {
+          "$ref": "#/$defs/FinancialState"
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transaction"
+          }
+        }
+      },
+      "required": [
+        "new_state",
+        "transactions"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

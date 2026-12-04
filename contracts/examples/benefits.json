@@ -1,0 +1,146 @@
+{
+  "benefits": [
+    {
+      "benefit_id": "deposit-a",
+      "kind": "deposit_rate",
+      "bank_id": "mock-bank-a",
+      "account_id": "account-a",
+      "card_id": null,
+      "preferred_rate_bps": 100,
+      "preferred_cap_minor": 100000000,
+      "standard_rate_bps": 100,
+      "cashback_rate_bps": 0,
+      "cashback_cap_minor": 0,
+      "categories": [],
+      "channels": [],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    },
+    {
+      "benefit_id": "deposit-b",
+      "kind": "deposit_rate",
+      "bank_id": "mock-bank-b",
+      "account_id": "account-b",
+      "card_id": null,
+      "preferred_rate_bps": 200,
+      "preferred_cap_minor": 10000000,
+      "standard_rate_bps": 50,
+      "cashback_rate_bps": 0,
+      "cashback_cap_minor": 0,
+      "categories": [],
+      "channels": [],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    },
+    {
+      "benefit_id": "deposit-c",
+      "kind": "deposit_rate",
+      "bank_id": "mock-bank-c",
+      "account_id": "account-c",
+      "card_id": null,
+      "preferred_rate_bps": 300,
+      "preferred_cap_minor": 5000000,
+      "standard_rate_bps": 50,
+      "cashback_rate_bps": 0,
+      "cashback_cap_minor": 0,
+      "categories": [],
+      "channels": [],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    },
+    {
+      "benefit_id": "cashback-a",
+      "kind": "cashback",
+      "bank_id": "mock-bank-a",
+      "account_id": null,
+      "card_id": "card-a",
+      "preferred_rate_bps": 0,
+      "preferred_cap_minor": 0,
+      "standard_rate_bps": 0,
+      "cashback_rate_bps": 200,
+      "cashback_cap_minor": 100000,
+      "categories": [
+        "electronics"
+      ],
+      "channels": [
+        "online",
+        "offline"
+      ],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    },
+    {
+      "benefit_id": "cashback-b",
+      "kind": "cashback",
+      "bank_id": "mock-bank-b",
+      "account_id": null,
+      "card_id": "card-b",
+      "preferred_rate_bps": 0,
+      "preferred_cap_minor": 0,
+      "standard_rate_bps": 0,
+      "cashback_rate_bps": 500,
+      "cashback_cap_minor": 10000,
+      "categories": [
+        "electronics"
+      ],
+      "channels": [
+        "online",
+        "offline"
+      ],
+      "eligible": true,
+      "registration_required": false,
+      "registered": false,
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-12-31T23:59:59Z",
+      "source_type": "mock",
+      "source_url": null,
+      "retrieved_at": "2026-12-04T06:00:00Z",
+      "conditions": [
+        "完全虛構優惠；僅供展示",
+        "利率於試算期間固定"
+      ]
+    }
+  ],
+  "state_version": 0,
+  "demo_epoch": "demo-001"
+}

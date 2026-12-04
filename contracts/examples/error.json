@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "STALE_STATE",
+    "message": "狀態已更新，請重新規劃",
+    "request_id": "request-001",
+    "retryable": false
+  }
+}
