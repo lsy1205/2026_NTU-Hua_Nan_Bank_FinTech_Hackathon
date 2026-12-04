@@ -153,6 +153,16 @@ class AgentTests(unittest.TestCase):
         for call in self.client.converse.call_args_list:
             validate_parameters(call.kwargs, shape)
 
+    def test_claude_sonnet_55_uses_supported_inference_options(self):
+        agent = BedrockAgent(self.client, "us.anthropic.claude-sonnet-5-5", self.gate, sleep=lambda _: None)
+        self.client.converse.return_value = {"stopReason": "end_turn", "output": {"message": {"content": []}}}
+        agent.respond(self.runtime, self.runtime.user_intent)
+        options = self.client.converse.call_args.kwargs
+        self.assertNotIn("temperature", options["inferenceConfig"])
+        self.assertEqual(options["additionalModelRequestFields"], {
+            "thinking": {"type": "between_tools"}, "output_config": {"effort": "low"},
+        })
+
 
 if __name__ == "__main__":
     unittest.main()

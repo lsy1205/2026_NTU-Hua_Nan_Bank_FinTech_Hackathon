@@ -71,6 +71,14 @@ class BedrockAgent:
         )}]
         clarify = "目前未建立可執行方案；請補充存款流動性需求，或付款金額、類別與通路。"
         budget_reply = None
+        inference = {"inferenceConfig": {"maxTokens": 1200, "temperature": 0}}
+        if self.model_id.endswith("anthropic.claude-sonnet-5-5"):
+            inference = {
+                "inferenceConfig": {"maxTokens": 1200},
+                "additionalModelRequestFields": {
+                    "thinking": {"type": "between_tools"}, "output_config": {"effort": "low"},
+                },
+            }
         count = 0
         for turn in range(2):
             if self.monotonic() >= deadline:
@@ -87,7 +95,7 @@ class BedrockAgent:
                 response = self.client.converse(
                     modelId=self.model_id, system=system, messages=messages,
                     toolConfig={"tools": tool_specs()},
-                    inferenceConfig={"maxTokens": 1200, "temperature": 0},
+                    **inference,
                 )
             except Exception:
                 raise unavailable("Bedrock 推論不可用") from None
