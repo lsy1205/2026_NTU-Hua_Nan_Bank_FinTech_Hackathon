@@ -45,7 +45,7 @@ def build_api(*, financial_mode="fixture", cloud=False):
         session = boto3.Session(region_name=region) if cloud else boto3.Session(
             profile_name=os.environ.get("AWS_PROFILE", "hackathon"), region_name=region
         )
-        config = Config(connect_timeout=1, read_timeout=8, retries={"total_max_attempts": 1})
+        config = Config(connect_timeout=1, read_timeout=11, retries={"total_max_attempts": 1})
     if repo_mode == "dynamodb":
         table = os.environ.get("DYNAMODB_TABLE_NAME")
         if not table:

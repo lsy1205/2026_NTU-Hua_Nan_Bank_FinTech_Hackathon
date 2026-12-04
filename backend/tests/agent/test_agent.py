@@ -10,6 +10,7 @@ from backend.models.errors import DomainError
 from backend.repositories.memory import MemoryRepository
 from backend.services.application import Application
 from backend.services.financial_adapter import FixtureFinancialEngine
+from backend.services.financial_adapter import ModuleFinancialEngine
 
 
 def tool_output(name="optimize_deposits", arguments=None, *, stop="tool_use"):
@@ -29,7 +30,7 @@ class AgentTests(unittest.TestCase):
         self.agent = BedrockAgent(self.client, "configured-test-model", self.gate, sleep=lambda _: None)
 
     def test_converse_tool_result_ids_and_two_calls(self):
-        self.client.converse.side_effect = [tool_output(), {"stopReason": "end_turn", "output": {"message": {"role": "assistant", "content": [{"text": "fake prose with wrong 99999"}]}}}]
+        self.client.converse.side_effect = [tool_output("get_accounts", {}), tool_output()]
         reply = self.agent.respond(self.runtime, self.runtime.user_intent)
         plan = self.runtime.finalize()
         self.assertEqual(plan["expected_benefits"]["net_benefit_minor"], 60000)
@@ -39,6 +40,18 @@ class AgentTests(unittest.TestCase):
         sent = self.client.converse.call_args.kwargs["messages"]
         self.assertEqual(sent[1]["content"][0]["toolUse"]["toolUseId"], sent[2]["content"][0]["toolResult"]["toolUseId"])
         self.assertEqual(sent[2]["content"][0]["toolResult"]["status"], "success")
+
+    def test_purchase_rejection_uses_engine_budget_without_another_model_round(self):
+        self.client.converse.return_value = tool_output("recommend_payment", {
+            "amount_minor": 2500000, "virtual_account_id": "virtual-c", "category": "electronics",
+            "channel": "online", "merchant": "Mock Electronics",
+        })
+        runtime = ToolRuntime(self.state, ModuleFinancialEngine(), self.clock, "我要買電視25000")
+        reply = self.agent.respond(runtime, runtime.user_intent)
+        self.assertIn("NT$25,000.00", reply)
+        self.assertIn("NT$20,000", reply)
+        self.assertIsNone(runtime.finalize())
+        self.client.converse.assert_called_once()
 
     def test_invalid_tool_arguments_and_forbidden_execution(self):
         for name, arguments in [("execute_plan", {}), ("recommend_payment", {"amount_minor": -1}), ("get_accounts", {"user_id": "other"}), ("optimize_deposits", {"horizon_days": 365, "minimum_living_minor": 1.0})]:
